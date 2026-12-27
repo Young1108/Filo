@@ -17,7 +17,11 @@ stage=$(mktemp -d "${dest:h}/.filo.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 ditto "$source_app" "$stage/Filo.app"
 codesign --verify --deep --strict "$stage/Filo.app"
-backup="$dest.backup-$(date +%Y%m%d-%H%M%S)"
+backup_dir="${FILO_REPO:-$PWD}/.build/Filo-backups"
+mkdir -p "$backup_dir"
+touch "$backup_dir/.metadata_never_index"
+backup_name="Filo.app.backup-$(date +%Y%m%d-%H%M%S)"
+backup="$backup_dir/$backup_name"
 if [[ -e "$dest" ]]; then
   [[ ! -e "$backup" ]] || exit 1
   mv "$dest" "$backup"

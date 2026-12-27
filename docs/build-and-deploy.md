@@ -49,4 +49,4 @@ xcodebuild -project Filo.xcodeproj -scheme Filo -derivedDataPath .build \
 
 ## 本机替换与回退
 
-如需直接替换本机安装，先退出 Filo，再执行 `./scripts/deploy-local.sh`。脚本校验签名后将现有应用改名备份，再放入新应用。恢复时退出 Filo，把新应用移到别处并将备份改回 `Filo.app`。应用备份不含历史库，数据备份须单独保留。
+如需直接替换本机安装，先退出 Filo，再执行 `./scripts/deploy-local.sh`。脚本校验签名后将现有应用备份到 `.build/Filo-backups/`，再放入新应用。恢复时退出 Filo，把备份移到别处并将它改回 `Filo.app`。应用备份不含历史库，数据备份须单独保留。构建脚本在 `.build` 写入 `.metadata_never_index`，备份也会保留在该目录内，避免副本进入 Spotlight。
