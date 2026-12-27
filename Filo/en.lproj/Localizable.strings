@@ -41,6 +41,7 @@
 "guide_later" = "Not now";
 "guide_next" = "Continue";
 "guide_shortcut" = "Open your history with";
+"guide_shortcut_customizable" = "(customizable)";
 "guide_menu" = "Filo in the menu bar";
 "guide_try" = "Type apple or press ⌘F to search";
 "guide_tip" = "Press ⌘2, then type apple. The second card becomes the first. Try ⌘1 or press Esc to clear the search.";

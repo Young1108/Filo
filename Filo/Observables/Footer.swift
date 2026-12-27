@@ -93,6 +93,7 @@ extension Footer {
   func makeStatusMenu() -> NSMenu {
     let menu = NSMenu()
     menu.autoenablesItems = false
+    menu.appearance = Defaults[.theme].appearance
     let statusItemTitles = ["trash_title", "preferences", "about", "quit"]
     for title in statusItemTitles {
       let entry = NSMenuItem(title: NSLocalizedString(title, comment: ""),

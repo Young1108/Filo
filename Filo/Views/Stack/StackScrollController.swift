@@ -164,6 +164,7 @@ final class StackScrollController: ObservableObject {
 struct StackScrollIndicator: View {
   @ObservedObject var controller: StackScrollController
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.colorScheme) private var colorScheme
   @State private var isHovering = false
   @State private var dragGrabOffset: CGFloat?
 
@@ -173,21 +174,27 @@ struct StackScrollIndicator: View {
         let trackWidth = max(proxy.size.width, 1)
         let metrics = controller.metrics
         let ratio = min(max(metrics.viewportWidth / max(metrics.contentWidth, 1), 0), 1)
-        let thumbWidth = min(trackWidth, max(36, trackWidth * ratio))
+        let thumbWidth = min(trackWidth, max(StackLayout.scrollIndicatorMinThumbWidth, trackWidth * ratio))
         let travel = max(0, trackWidth - thumbWidth)
         let thumbX = travel * metrics.progress
         let active = isHovering || dragGrabOffset != nil
+        let trackColor = colorScheme == .dark
+          ? Color.white.opacity(active ? 0.20 : 0.14)
+          : Color.black.opacity(active ? 0.18 : 0.12)
+        let thumbColor = colorScheme == .dark
+          ? Color.white.opacity(active ? 0.86 : 0.72)
+          : Color.black.opacity(active ? 0.80 : 0.64)
 
         ZStack(alignment: .leading) {
           Capsule()
-            .fill(Color.primary.opacity(active ? 0.10 : 0.06))
+            .fill(trackColor)
 
           Capsule()
-            .fill(Color.primary.opacity(active ? 0.48 : 0.30))
+            .fill(thumbColor)
             .frame(width: thumbWidth)
             .offset(x: thumbX)
         }
-        .frame(height: 3)
+        .frame(height: StackLayout.scrollIndicatorThickness)
         .frame(maxHeight: .infinity)
         .contentShape(Rectangle())
         .gesture(dragGesture(thumbWidth: thumbWidth, travel: travel))

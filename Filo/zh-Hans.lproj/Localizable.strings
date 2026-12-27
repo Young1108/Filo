@@ -48,6 +48,7 @@
 "guide_later" = "暂不开启";
 "guide_next" = "下一步";
 "guide_shortcut" = "平时用这个快捷键打开历史";
+"guide_shortcut_customizable" = "（可自定义）";
 "guide_menu" = "菜单栏中的 Filo";
 "guide_try" = "直接输入 apple，或按 ⌘F 搜索";
 "guide_tip" = "先按 ⌘2，再输入 apple。原来的第 2 项变成第 1 项，按 ⌘1 试试。Esc 清空搜索。";

@@ -3,6 +3,7 @@ import SwiftUI
 import Defaults
 
 struct AppearanceSettingsPane: View {
+  @Default(.theme) private var theme
   @Default(.popupPosition) private var popupAt
   @Default(.layoutMode) private var layoutMode
   @Default(.popupScreen) private var popupScreen
@@ -37,6 +38,21 @@ struct AppearanceSettingsPane: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 5) {
+      row("Theme") {
+        Picker("", selection: $theme) {
+          ForEach(AppTheme.allCases) { theme in
+            Text(theme.description)
+          }
+        }
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .fixedSize()
+        .accessibilityLabel(Text("Theme", tableName: "AppearanceSettings"))
+        .onChange(of: theme) { _, theme in
+          AppAppearance.apply(theme)
+        }
+      }
+
       row("LayoutMode") {
         Picker("", selection: $layoutMode) {
           ForEach(LayoutMode.allCases) { mode in
@@ -219,6 +235,7 @@ struct AppearanceSettingsPane: View {
     }
     .padding(.horizontal, 26).padding(.vertical, 20)
     .frame(width: 542)
+    .frame(minHeight: 520)
     .tint(.blue)
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
       screens = NSScreen.screens

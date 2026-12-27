@@ -131,7 +131,7 @@ class AppState: Sendable {
   @MainActor
   func deleteSelection() {
     guard navigator.leadHistoryItem != nil else { return }
-    withTransaction(Transaction()) {
+    _ = withTransaction(Transaction()) {
       history.trash(navigator.selection.items)
     }
   }
@@ -141,7 +141,7 @@ class AppState: Sendable {
   }
 
   @MainActor
-  func openPreferences() { // swiftlint:disable:this function_body_length
+  func openPreferences(pane: AppSettings.PaneIdentifier? = nil) { // swiftlint:disable:this function_body_length
     if settingsWindowController == nil {
       let generalTitle = NSLocalizedString("Title", tableName: "GeneralSettings", comment: "")
       let storageTitle = NSLocalizedString("Title", tableName: "StorageSettings", comment: "")
@@ -202,7 +202,7 @@ class AppState: Sendable {
         ]
       )
     }
-    settingsWindowController?.show()
+    settingsWindowController?.show(pane: pane)
     settingsWindowController?.window?.orderFrontRegardless()
   }
 

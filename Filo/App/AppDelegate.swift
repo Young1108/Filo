@@ -2,6 +2,13 @@ import Defaults
 import KeyboardShortcuts
 import SwiftUI
 
+enum StatusItemClickAction: Equatable {
+  case showMenu
+  case openPreferences
+  case toggleIgnore
+  case scheduleMenu
+}
+
 class AppDelegate: NSObject, NSApplicationDelegate {
   #if DEBUG
   nonisolated static let isTesting = CommandLine.arguments.contains("enable-testing") ||
@@ -10,6 +17,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   nonisolated static let isTesting = false
   #endif
   var panel: FloatingPanel<ContentView>!
+  private var pendingStatusMenu: DispatchWorkItem?
+  private var pendingStatusMenuID: UUID?
 
   @objc
   private lazy var statusItem: NSStatusItem = {
@@ -50,7 +59,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       UserDefaults.standard.removePersistentDomain(forName: Defaults.Keys.testingSuiteName)
     }
     #endif
-
     // Bridge FloatingPanel via AppDelegate.
     AppState.shared.appDelegate = self
 
@@ -60,6 +68,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     Task {
       for await _ in Defaults.updates(.clipboardCheckInterval, initial: false) {
         Clipboard.shared.restart()
+      }
+    }
+
+    Task {
+      for await theme in Defaults.updates(.theme, initial: false) {
+        AppAppearance.apply(theme)
       }
     }
 
@@ -122,6 +136,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     ) {
       ContentView()
     }
+    if Defaults[.theme] != .system {
+      AppAppearance.apply(Defaults[.theme])
+    }
     if !Self.isTesting && !WelcomeWindow.completed { WelcomeWindow.shared.show() }
   }
 
@@ -181,27 +198,78 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
   @objc
   private func performStatusItemClick() {
-    let modifierFlags = (NSApp.currentEvent?.modifierFlags ?? [])
+    let event = NSApp.currentEvent
+    let modifierFlags = (event?.modifierFlags ?? [])
       .union(NSEvent.modifierFlags)
       .intersection(.deviceIndependentFlagsMask)
 
-    if NSApp.currentEvent?.type == .rightMouseUp || modifierFlags.contains(.control) {
-      guard let button = statusItem.button else { return }
-      AppState.shared.footer.showStatusMenu(button)
-      return
-    }
-
-    if modifierFlags.contains(.option) {
+    switch Self.statusItemAction(
+      type: event?.type,
+      clickCount: event?.clickCount ?? 1,
+      modifierFlags: modifierFlags,
+      hasPendingSingleClick: pendingStatusMenuID != nil
+    ) {
+    case .showMenu:
+      cancelPendingStatusMenu()
+      showStatusMenu()
+    case .openPreferences:
+      cancelPendingStatusMenu()
+      AppState.shared.openPreferences()
+    case .toggleIgnore:
+      cancelPendingStatusMenu()
       Defaults[.ignoreEvents].toggle()
 
       if modifierFlags.contains(.shift) {
         Defaults[.ignoreOnlyNextEvent] = Defaults[.ignoreEvents]
       }
-
-      return
+    case .scheduleMenu:
+      scheduleStatusMenu()
     }
+  }
 
-    panel.toggle(height: AppState.shared.popup.height, at: .statusItem)
+  static func statusItemAction(
+    type: NSEvent.EventType?,
+    clickCount: Int,
+    modifierFlags: NSEvent.ModifierFlags,
+    hasPendingSingleClick: Bool = false
+  ) -> StatusItemClickAction {
+    let flags = modifierFlags.intersection(.deviceIndependentFlagsMask)
+    if type == .rightMouseUp || flags.contains(.control) {
+      return .showMenu
+    }
+    if clickCount >= 2 || hasPendingSingleClick {
+      return .openPreferences
+    }
+    if flags.contains(.option) {
+      return .toggleIgnore
+    }
+    return .scheduleMenu
+  }
+
+  private func scheduleStatusMenu() {
+    cancelPendingStatusMenu()
+    let id = UUID()
+    pendingStatusMenuID = id
+    let work = DispatchWorkItem { [weak self] in
+      guard let self else { return }
+      guard pendingStatusMenuID == id else { return }
+      pendingStatusMenuID = nil
+      pendingStatusMenu = nil
+      showStatusMenu()
+    }
+    pendingStatusMenu = work
+    DispatchQueue.main.asyncAfter(deadline: .now() + NSEvent.doubleClickInterval, execute: work)
+  }
+
+  private func cancelPendingStatusMenu() {
+    pendingStatusMenu?.cancel()
+    pendingStatusMenu = nil
+    pendingStatusMenuID = nil
+  }
+
+  private func showStatusMenu() {
+    guard let button = statusItem.button else { return }
+    AppState.shared.footer.showStatusMenu(button)
   }
 
   private func synchronizeMenuIconText() {

@@ -95,10 +95,14 @@ class FiloUITests: XCTestCase {
     assertNotExists(items[copy1])
   }
 
-  func testPopupWithMenubar() {
-    popUpWithMouse()
-    assertExists(items[copy1])
-    assertExists(items[copy2])
+  func testStatusItemSingleClickShowsMenuWithoutOpeningHistory() {
+    clickStatusItem()
+    let quitItem = app.menuItems.matching(
+      NSPredicate(format: "label == %@ OR label == %@", "Quit", "退出")
+    ).firstMatch
+    XCTAssertTrue(quitItem.waitForExistence(timeout: 3))
+    XCTAssertFalse(app.dialogs.firstMatch.exists)
+    app.typeKey(.escape, modifierFlags: [])
   }
 
   func testNewCopyIsAdded() {
@@ -574,8 +578,9 @@ class FiloUITests: XCTestCase {
   }
 
   private func popUpWithMouse() {
-    clickStatusItem()
-    waitUntilPoppedUp()
+    // The status icon opens its context menu. History stays available through
+    // the configured shortcut.
+    popUpWithHotkey()
   }
 
   private var isRunningOnCI: Bool {

@@ -1,4 +1,8 @@
 "Title" = "外观";
+"Theme" = "外观：";
+"ThemeSystem" = "跟随系统";
+"ThemeLight" = "浅色";
+"ThemeDark" = "深色";
 "StackBubbleEditHint" = "点击文本即可编辑 · ⌘↩ 保存 · Esc 取消";
 "ShowApplicationIconsInStack" = "在卡片上显示应用图标";
 "PopupAt" = "弹窗位置：";

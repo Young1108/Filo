@@ -1,4 +1,8 @@
 "Title" = "Appearance";
+"Theme" = "Appearance:";
+"ThemeSystem" = "Use System";
+"ThemeLight" = "Light";
+"ThemeDark" = "Dark";
 "StackBubbleEditHint" = "Click the text to edit · ⌘↩ save · Esc cancel";
 "ShowApplicationIconsInStack" = "Show application icons on cards";
 "PopupAt" = "Popup at:";

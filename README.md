@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Young1108/Filo/v1.2.0/docs/assets/filo.png" width="84" height="84" alt="">
+<img src="https://raw.githubusercontent.com/Young1108/Filo/v1.3.0/docs/assets/filo.png" width="84" height="84" alt="">
 
 # Filo
 
@@ -8,13 +8,13 @@
 
 按 <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> 呼出历史，直接打字就能搜索文本和截图里的文字。
 
-**[下载 Filo 1.2.0](https://github.com/Young1108/Filo/releases/download/v1.2.0/Filo-1.2.0-arm64.dmg)** · [Agent 安装](#让-agent-帮我安装) · [快捷演示](#搜索和快速粘贴) · [所有版本](https://github.com/Young1108/Filo/releases) · [English](README.en.md)
+**[下载 Filo 1.3.0](https://github.com/Young1108/Filo/releases/download/v1.3.0/Filo-1.3.0-arm64.dmg)** · [Agent 安装](#让-agent-帮我安装) · [快捷演示](#搜索和快速粘贴) · [所有版本](https://github.com/Young1108/Filo/releases) · [English](README.en.md)
 
 Apple 芯片 · macOS 26+ · MIT
 
 </div>
 
-[![Filo 剪贴板卡片](https://raw.githubusercontent.com/Young1108/Filo/v1.2.0/docs/assets/overview.png)](docs/assets/overview.png)
+[![Filo 剪贴板卡片](https://raw.githubusercontent.com/Young1108/Filo/v1.3.0/docs/assets/overview.png)](docs/assets/overview.png)
 
 <p align="center">
   <a href="docs/assets/overview.png">卡片原图</a> ·
@@ -24,7 +24,7 @@ Apple 芯片 · macOS 26+ · MIT
 
 ## 安装
 
-打开 DMG，将 Filo 拖入「应用程序」。安装包采用临时签名，尚未经过 Apple 公证，macOS 可能阻止首次启动。 [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.2.0/Filo-1.2.0-arm64.dmg.sha256)
+打开 DMG，将 Filo 拖入「应用程序」。安装包采用临时签名，尚未经过 Apple 公证，macOS 可能阻止首次启动。 [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.3.0/Filo-1.3.0-arm64.dmg.sha256)
 
 ## 让 Agent 帮我安装
 
@@ -84,7 +84,7 @@ Apple 芯片 · macOS 26+ · MIT
 | 从备忘录复制的地址 | `@app:notes 地址` |
 | 最近复制的文件 | `@文件` |
 
-![搜索结果](https://raw.githubusercontent.com/Young1108/Filo/v1.2.0/docs/assets/search.png)
+![搜索结果](https://raw.githubusercontent.com/Young1108/Filo/v1.3.0/docs/assets/search.png)
 
 **搜不到时**，先去掉关键词，保留 `@图片` 或来源应用。Filo 使用 Apple Vision 在本机识别图片文字，识别完成后会更新结果。没有可读文字的图片可按日期、来源或类型查找，目前不支持按画面描述搜索。
 
@@ -113,6 +113,10 @@ Apple 芯片 · macOS 26+ · MIT
 
 搜索时空格可正常输入。若 Control + 空格与输入法切换冲突，可在「通用」更改预览快捷键。[排查快捷键失效](docs/keyboard-shortcut-password-fields.md)
 
+**菜单栏图标**　左键或右键单击都会打开同一个菜单，包含回收站、偏好设置、关于和退出。双击打开偏好设置。单击菜单栏图标不会打开剪贴板面板，请按 **⇧⌘C** 呼出历史。按住 Option 单击仍可切换是否忽略新的剪贴板记录。
+
+在 **偏好设置 → 外观** 中可以选择「跟随系统」「浅色」或「深色」。切换后会同步更新剪贴板面板、偏好设置、回收站、入门页和菜单栏菜单。
+
 ## 隐私与历史记录
 
 历史保存在本机沙盒中，默认保留 200 条未置顶记录。搜索和图片文字识别均在本机完成，无需账号或 API 密钥。建议在「忽略」中排除密码管理器，也可以按数据类型或正则表达式过滤敏感内容。
@@ -120,6 +124,45 @@ Apple 芯片 · macOS 26+ · MIT
 **回收站**
 
 选中记录后，在未展开搜索且没有输入时，按 Backspace 清除当前项，无需确认。右键菜单栏图标或打开卡片右侧的「…」，选择「回收站」即可在 **60 分钟内** 恢复单项或批量清除的记录。退出期间到期的记录会在下次启动时清理。[查看回收站界面](docs/assets/trash.png)
+
+## 更新日志
+
+### v1.3.0 — 2026-12-28
+
+#### 新增
+
+- 「外观」新增跟随系统、浅色和深色三种模式，应用窗口、卡片面板、偏好设置、回收站、入门页与菜单栏菜单同步切换。
+- 入门演示固定展示默认快捷键 `⇧⌘C`，并明确标注“可自定义”。搜索筛选、结果重新编号与 `⌘ + 数字` 模拟粘贴演示保留。
+
+#### 优化
+
+- 菜单栏图标左键单击和右键单击都会打开同一菜单，不再弹出剪贴板列表或底部卡片排列。
+- 双击菜单栏图标直接打开偏好设置。按住 Option 单击仍可切换忽略记录。
+- 底部卡片排列的滚动位置条加粗并扩大最小滑块宽度，鼠标拖动更容易。
+
+#### 修复
+
+- 修复浅色模式下滚动位置条对比度不足、不易看清的问题。
+- 修复「外观」新增主题选项后底部控件被窗口裁切的问题。
+
+### v1.2.0 — 2026-12-27
+
+- 支持 `⌘ + 1–9` 直接粘贴当前结果中的未置顶记录。
+- 修复搜索框偶尔收不到第一个字符的问题。
+- 新增 60 分钟内可恢复记录的回收站，右键菜单整理为回收站、偏好设置、关于和退出。
+- 底部卡片排列支持鼠标滚轮横向浏览。
+
+### v1.1.0 — 2026-12-27
+
+- 新增交互式入门练习与可选辅助功能授权页。
+- 支持将 `Filo.app` 从引导页拖入系统辅助功能列表。
+- 增加 Developer ID 签名与公证工具链。
+
+### v1.0.0 — 2026-12-27
+
+- Filo 首个正式版本，提供原生剪贴板历史、底部卡片排列、垂直列表与本机图文搜索。
+
+[查看全部版本与安装包](https://github.com/Young1108/Filo/releases)
 
 ## 从源码构建
 

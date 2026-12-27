@@ -39,6 +39,8 @@ enum StackLayout {
   static let headerRowHeight: CGFloat = 24
   static let headerToCardsSpacing: CGFloat = 8
   static let searchMaxWidth: CGFloat = 360
+  static let scrollIndicatorThickness: CGFloat = 6
+  static let scrollIndicatorMinThumbWidth: CGFloat = 48
   /// A coarse mouse-wheel notch reports a small line delta. Scale it enough to
   /// make the horizontal row respond visibly without skipping whole cards.
   static let wheelPointsPerLine: CGFloat = 32

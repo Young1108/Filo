@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Young1108/Filo/v1.2.0/docs/assets/filo.png" width="84" height="84" alt="">
+<img src="https://raw.githubusercontent.com/Young1108/Filo/v1.3.0/docs/assets/filo.png" width="84" height="84" alt="">
 
 # Filo
 
@@ -8,13 +8,13 @@
 
 Press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> to open your history. Start typing to find text in clips and screenshots.
 
-**[Download Filo 1.2.0](https://github.com/Young1108/Filo/releases/download/v1.2.0/Filo-1.2.0-arm64.dmg)** · [Install with an agent](#ask-an-agent-to-install-filo) · [Quick demo](#search-and-quick-paste) · [Releases](https://github.com/Young1108/Filo/releases) · [简体中文](README.md)
+**[Download Filo 1.3.0](https://github.com/Young1108/Filo/releases/download/v1.3.0/Filo-1.3.0-arm64.dmg)** · [Install with an agent](#ask-an-agent-to-install-filo) · [Quick demo](#search-and-quick-paste) · [Releases](https://github.com/Young1108/Filo/releases) · [简体中文](README.md)
 
 Apple silicon · macOS 26+ · MIT
 
 </div>
 
-[![Filo clipboard cards](https://raw.githubusercontent.com/Young1108/Filo/v1.2.0/docs/assets/overview.png)](docs/assets/overview.png)
+[![Filo clipboard cards](https://raw.githubusercontent.com/Young1108/Filo/v1.3.0/docs/assets/overview.png)](docs/assets/overview.png)
 
 <p align="center">
   <a href="docs/assets/overview.png">Card view</a> ·
@@ -24,7 +24,7 @@ Apple silicon · macOS 26+ · MIT
 
 ## Installation
 
-Open the DMG and drag Filo to Applications. The app is ad hoc signed and has not been notarized by Apple. macOS may block first launch. [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.2.0/Filo-1.2.0-arm64.dmg.sha256)
+Open the DMG and drag Filo to Applications. The app is ad hoc signed and has not been notarized by Apple. macOS may block first launch. [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.3.0/Filo-1.3.0-arm64.dmg.sha256)
 
 ## Ask an agent to install Filo
 
@@ -76,6 +76,10 @@ Type directly into the strip to reveal search. Clear the query to collapse it. W
 
 Use Command–E to edit a text clip and Command–Return to save. Option–P pins or unpins a clip. Option–Delete removes it. Escape closes the preview, clears the search, then dismisses the panel one step at a time.
 
+**Menu bar icon** Single-clicking with either the left or right button opens the same menu with Trash, Preferences, About and Quit. Double-clicking opens Preferences. A single click no longer opens clipboard history, so use **⇧⌘C** to open the panel. Option-click still toggles clipboard capture.
+
+Choose **Use System**, **Light** or **Dark** in **Settings → Appearance**. The clipboard panel, Preferences, Trash, welcome guide and status menu update together.
+
 ## Local search
 
 | Query | Result |
@@ -85,7 +89,7 @@ Use Command–E to edit a text clip and Command–Return to save. Option–P pin
 | `@pin @text meeting` | Pinned text clips mentioning a meeting |
 | `@file` | File references |
 
-![Search results](https://raw.githubusercontent.com/Young1108/Filo/v1.2.0/docs/assets/search.png)
+![Search results](https://raw.githubusercontent.com/Young1108/Filo/v1.3.0/docs/assets/search.png)
 
 Place filters before the search term. Dates use local time and the last copy date. The app filter accepts part of an app name or bundle identifier. Exact matching ignores case. Fuzzy, regular expression and mixed modes are also available in Settings.
 
@@ -98,6 +102,45 @@ Open Trash from the status-bar context menu or the card’s ellipsis menu. Resto
 [View the Trash window](docs/assets/trash.png)
 
 The 60-minute window survives quitting the app. Expired entries are removed on the next launch, and restoring into a full history moves the oldest unpinned entry to Trash.
+
+## Changelog
+
+### v1.3.0 — 2026-12-28
+
+#### Added
+
+- Appearance now offers Use System, Light and Dark across the panel, Preferences, Trash, welcome guide and status menu.
+- The welcome practice always shows the default `⇧⌘C` shortcut and labels it as customizable. Search filtering, result renumbering and simulated `⌘ + number` paste remain available.
+
+#### Changed
+
+- Left-clicking and right-clicking the menu bar icon now open the same menu instead of opening clipboard history.
+- Double-clicking the menu bar icon opens Preferences. Option-click still toggles clipboard capture.
+- The bottom card scroll indicator is thicker and has a larger minimum thumb size for easier mouse dragging.
+
+#### Fixed
+
+- Improved scroll indicator contrast in Light appearance.
+- Fixed the bottom controls being clipped after adding the appearance selector.
+
+### v1.2.0 — 2026-12-27
+
+- Added direct paste with `⌘ + 1–9` for unpinned results.
+- Fixed the first character occasionally being dropped by the search field.
+- Added Trash with a 60-minute recovery window and ordered the status menu as Trash, Preferences, About and Quit.
+- Added mouse-wheel horizontal scrolling to the bottom card layout.
+
+### v1.1.0 — 2026-12-27
+
+- Added interactive first-run practice and optional Accessibility onboarding.
+- Added drag-to-add Accessibility guidance for `Filo.app`.
+- Added Developer ID signing and notarization tooling.
+
+### v1.0.0 — 2026-12-27
+
+- Initial release with native clipboard history, bottom cards, vertical list, local text search and OCR.
+
+[View all releases and downloads](https://github.com/Young1108/Filo/releases)
 
 ## Install and build
 

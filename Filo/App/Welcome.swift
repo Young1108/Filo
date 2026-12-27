@@ -1,6 +1,5 @@
 import SwiftUI
 import Carbon.HIToolbox
-import KeyboardShortcuts
 
 final class WelcomePanel: NSWindow {
   var practiceKey: ((NSEvent) -> Bool)?
@@ -146,9 +145,11 @@ struct WelcomeView: View {
     return VStack(alignment: .leading, spacing: 12) {
       HStack {
         Text("guide_shortcut")
-        Text(verbatim: KeyboardShortcuts.Name.popup.shortcut?.description ?? NSLocalizedString("guide_menu", comment: ""))
+        Text(verbatim: FiloShortcuts.defaultPopup.description)
           .font(.headline).padding(.horizontal, 9).padding(.vertical, 4)
           .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
+        Text("guide_shortcut_customizable")
+          .foregroundStyle(.secondary)
       }
       HStack {
         TextField("guide_try", text: $practice.query)

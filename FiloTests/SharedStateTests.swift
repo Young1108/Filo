@@ -270,6 +270,32 @@ extension SharedStateTests {
     #expect(menu.autoenablesItems == false)
     #expect(titles == ["trash_title", "preferences", "about", "quit"])
   }
+
+  @Test("Status item single click opens the menu and double click opens preferences")
+  @MainActor
+  static func statusItemClickActions() {
+    #expect(AppDelegate.statusItemAction(type: .leftMouseUp, clickCount: 1, modifierFlags: []) == .scheduleMenu)
+    #expect(AppDelegate.statusItemAction(type: .rightMouseUp, clickCount: 1, modifierFlags: []) == .showMenu)
+    #expect(AppDelegate.statusItemAction(type: .leftMouseUp, clickCount: 1, modifierFlags: .control) == .showMenu)
+    #expect(AppDelegate.statusItemAction(type: .leftMouseUp, clickCount: 2, modifierFlags: []) == .openPreferences)
+    #expect(AppDelegate.statusItemAction(
+      type: .leftMouseUp,
+      clickCount: 1,
+      modifierFlags: [],
+      hasPendingSingleClick: true
+    ) == .openPreferences)
+    #expect(AppDelegate.statusItemAction(type: .leftMouseUp, clickCount: 1, modifierFlags: .option) == .toggleIgnore)
+  }
+
+  @Test("Appearance themes map to system appearances and status menus")
+  @MainActor
+  static func appearanceThemes() {
+    #expect(AppTheme.allCases == [.system, .light, .dark])
+    #expect(AppTheme.system.appearance == nil)
+    #expect(AppTheme.light.appearance?.name == .aqua)
+    #expect(AppTheme.dark.appearance?.name == .darkAqua)
+    #expect(Footer().makeStatusMenu().appearance?.name == Defaults[.theme].appearance?.name)
+  }
 }
 
 extension SharedStateTests {
@@ -327,6 +353,7 @@ extension SharedStateTests {
   @Test("First-run practice filters only examples and exposes the application as a file URL")
   static func practiceGuide() throws {
     let count = Clipboard.shared.pasteboard.changeCount
+    #expect(FiloShortcuts.defaultPopup.description == "⇧⌘C")
     let practice = GuidePractice()
     practice.query = "fiLO"
     #expect(practice.results == ["Filo"])
@@ -572,4 +599,5 @@ extension SharedStateTests {
     #expect(practice.picked == "developer.apple.com")
     #expect(Clipboard.shared.pasteboard.changeCount == count)
   }
+
 }
