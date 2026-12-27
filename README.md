@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Young1108/Filo/v1.3.0/docs/assets/filo.png" width="84" height="84" alt="">
+<img src="https://cdn.jsdelivr.net/gh/Young1108/Filo@v1.3.0/docs/assets/filo.png" width="84" height="84" alt="">
 
 # Filo
 
@@ -14,7 +14,7 @@ Apple 芯片 · macOS 26+ · MIT
 
 </div>
 
-[![Filo 剪贴板卡片](https://raw.githubusercontent.com/Young1108/Filo/v1.3.0/docs/assets/overview.png)](docs/assets/overview.png)
+[![Filo 剪贴板卡片](https://cdn.jsdelivr.net/gh/Young1108/Filo@v1.3.0/docs/assets/overview.png)](docs/assets/overview.png)
 
 <p align="center">
   <a href="docs/assets/overview.png">卡片原图</a> ·
@@ -84,7 +84,7 @@ Apple 芯片 · macOS 26+ · MIT
 | 从备忘录复制的地址 | `@app:notes 地址` |
 | 最近复制的文件 | `@文件` |
 
-![搜索结果](https://raw.githubusercontent.com/Young1108/Filo/v1.3.0/docs/assets/search.png)
+![搜索结果](https://cdn.jsdelivr.net/gh/Young1108/Filo@v1.3.0/docs/assets/search.png)
 
 **搜不到时**，先去掉关键词，保留 `@图片` 或来源应用。Filo 使用 Apple Vision 在本机识别图片文字，识别完成后会更新结果。没有可读文字的图片可按日期、来源或类型查找，目前不支持按画面描述搜索。
 
