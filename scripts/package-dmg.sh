@@ -30,6 +30,8 @@ cleanup() {
   rm -rf "$STAGE"
 }
 trap cleanup EXIT INT TERM
+INDEX_MARKER="$STAGE/.metadata_never_index"
+touch "$INDEX_MARKER"
 
 # ditto preserves the bundle structure, symlinks and extended attributes better
 # than cp -R for signed app bundles.
@@ -67,6 +69,7 @@ if [[ "$FANCY_DMG" == "1" && -f "$BACKGROUND" \
     /usr/bin/python3 -m dmgbuild \
     -s "$DMGBUILD_SETTINGS" \
     -Dapp="$STAGE/Filo.app" \
+    -Dindex_marker="$INDEX_MARKER" \
     -Dbackground="$BACKGROUND" \
     -Dvolume_icon="$SOURCE_APP/Contents/Resources/AppIcon.icns" \
     "$VOLUME_NAME" "$OUT" >"$DMGBUILD_LOG" 2>&1; then

@@ -7,6 +7,7 @@ import os
 
 app_path = defines["app"]
 app_name = os.path.basename(app_path)
+index_marker = defines["index_marker"]
 background_path = defines["background"]
 volume_icon = defines.get("volume_icon", None)
 
@@ -15,7 +16,7 @@ if not os.path.isdir(app_path):
 if not os.path.isfile(background_path):
     raise ValueError("DMG background not found: %s" % background_path)
 
-files = [app_path]
+files = [app_path, index_marker]
 symlinks = {"Applications": "/Applications"}
 icon_locations = {
     app_name: (180, 219),

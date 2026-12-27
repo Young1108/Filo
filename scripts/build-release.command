@@ -3,6 +3,7 @@ set -euo pipefail
 cd "${FILO_REPO:-${0:A:h:h}}"
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 mkdir -p .build
+touch .build/.metadata_never_index
 log="${FILO_BUILD_LOG:-$PWD/.build/filo-release.log}"
 if ! xcodebuild -project Filo.xcodeproj -scheme Filo -configuration Release \
   -destination 'platform=macOS,arch=arm64' -derivedDataPath .build \
