@@ -18,6 +18,7 @@ struct GeneralSettingsPane: View {
   var body: some View {
     Settings.Container(contentWidth: 450) {
       Settings.Section(title: "", bottomDivider: true) {
+        Button("guide_open") { WelcomeWindow.shared.show() }
         LaunchAtLogin.Toggle {
           Text("LaunchAtLogin", tableName: "GeneralSettings")
         }

@@ -383,6 +383,10 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
   func startPasteStack(selection: inout Selection<HistoryItemDecorator>, flags modifierFlags: NSEvent.ModifierFlags) {
     guard AppState.shared.multiSelectionEnabled else { return }
     guard let item = selection.first else { return }
+    guard Accessibility.check() else {
+      AppState.shared.popup.close()
+      return
+    }
     PasteStack.initializeIfNeeded()
 
     let stack = PasteStack(items: selection.items, modifierFlags: modifierFlags)

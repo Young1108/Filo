@@ -207,3 +207,20 @@ extension SharedStateTests {
     #expect(entry.cardImage == nil && entry.cardImageGenerationTask == nil)
   }
 }
+
+extension SharedStateTests {
+  @MainActor
+  @Test("First-run practice filters only examples and exposes the application as a file URL")
+  static func practiceGuide() throws {
+    let count = Clipboard.shared.pasteboard.changeCount
+    var practice = GuidePractice()
+    practice.query = "fiLO"
+    #expect(practice.results == ["Filo"])
+    practice.query = "nothing"
+    #expect(practice.results.isEmpty)
+    practice.query = ""
+    #expect(practice.results.count == 3)
+    #expect(Accessibility.dragItem().hasItemConformingToTypeIdentifier("public.file-url"))
+    #expect(Clipboard.shared.pasteboard.changeCount == count)
+  }
+}
