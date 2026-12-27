@@ -1,16 +1,35 @@
+<div align="center">
+
+<img src="https://cdn.jsdelivr.net/gh/Young1108/Filo@a724093/docs/assets/filo.png" width="84" height="84" alt="">
+
 # Filo
 
-A lightweight native clipboard manager for macOS. Press **⇧⌘C** to pick a recent clip, type to search, or open a preview when you need more context.
+**A lightweight native clipboard manager for macOS with local search**
 
-**[Download Filo 1.1.0 for Mac (DMG)](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg)** · [Release notes](https://github.com/Young1108/Filo/releases/tag/v1.1.0)
+Press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> to open your history. Start typing to find text in clips and screenshots.
 
-Requires Apple silicon and macOS 26 or later. Open the DMG and drag Filo to Applications. The app is ad hoc signed and has no Apple notarization, so macOS may block first launch.
+**[Download Filo 1.1.0](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg)** · [Install with an agent](#ask-an-agent-to-install-filo) · [Search examples](#local-search) · [Releases](https://github.com/Young1108/Filo/releases) · [简体中文](README.md)
 
-[简体中文](README.md) · [Build and migration guide in Chinese](docs/build-and-deploy.md)
+Apple silicon · macOS 26+ · MIT
 
-[Preview a text clip](docs/assets/preview.png) · [Browse cards](docs/assets/overview.png) · [Search example](docs/assets/search.png)
+</div>
+
+[![Filo clipboard cards](https://cdn.jsdelivr.net/gh/Young1108/Filo@a724093/docs/assets/overview.png)](docs/assets/overview.png)
+
+<p align="center">
+  <a href="docs/assets/overview.png">Card view</a> ·
+  <a href="docs/assets/preview.png">Text preview</a> ·
+  <a href="docs/assets/search.png">Search view</a>
+</p>
+
+## Installation
+
+Open the DMG and drag Filo to Applications. The app is ad hoc signed and has not been notarized by Apple. macOS may block first launch. [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg.sha256)
 
 ## Ask an agent to install Filo
+
+<details>
+<summary>Show installation prompt</summary>
 
 Copy this prompt into an agent that can operate your Mac.
 
@@ -31,11 +50,11 @@ Install Filo on this Mac and verify that it launches.
    Do not bypass system security checks.
 ```
 
+</details>
+
 ## Everyday use
 
 Use ← and → to move between clips. Press Return to copy, Option–Return to paste, or Option–Shift–Return to paste plain text. These defaults change if you enable paste by default.
-
-![Filo cards showing text, links, colors, images and code](docs/assets/overview.png)
 
 Type directly into the strip to reveal search. Clear the query to collapse it. With an empty query, Space opens a preview. During a search, Space inserts a space and Control–Space toggles preview. You can remap that shortcut if it conflicts with input source switching.
 
@@ -50,7 +69,7 @@ Use Command–E to edit a text clip and Command–Return to save. Option–P pin
 | `@pin @text meeting` | Pinned text clips mentioning a meeting |
 | `@file` | File references |
 
-![Filo search filtering text cards for 设计](docs/assets/search.png)
+![Search results](https://cdn.jsdelivr.net/gh/Young1108/Filo@a724093/docs/assets/search.png)
 
 Place filters before the search term. Dates use local time and the last copy date. The app filter accepts part of an app name or bundle identifier. Exact matching ignores case. Fuzzy, regular expression and mixed modes are also available in Settings.
 

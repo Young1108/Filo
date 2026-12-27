@@ -1,16 +1,35 @@
+<div align="center">
+
+<img src="https://cdn.jsdelivr.net/gh/Young1108/Filo@a724093/docs/assets/filo.png" width="84" height="84" alt="">
+
 # Filo
 
-一款**轻量、原生、支持智能检索的 macOS 剪贴板工具**。按 **Shift + Command + C** 呼出最近复制的内容，选中后就能复制或粘贴。要翻找以前的资料，直接打字搜索，按需展开预览。
+**一款轻量、原生、支持智能检索的 macOS 剪贴板工具**
 
-**[下载 Filo 1.1.0 安装包（DMG）](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg)** · [所有版本](https://github.com/Young1108/Filo/releases) · [SHA-256 校验文件](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg.sha256) · [English](README.en.md)
+按 <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> 呼出历史，直接打字就能搜索文本和截图里的文字。
 
-适用于 **Apple 芯片 Mac · macOS 26 及以上**。安装包采用临时签名，尚未经过 Apple 公证，首次打开时系统可能阻止启动。
+**[下载 Filo 1.1.0](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg)** · [Agent 安装](#让-agent-帮我安装) · [搜索示例](#找回一张截图) · [所有版本](https://github.com/Young1108/Filo/releases) · [English](README.en.md)
 
-![Filo 底部卡片排列，展示文本、链接、颜色、图片和代码，每张卡片下方标明来源和复制时间](docs/assets/overview.png)
+Apple 芯片 · macOS 26+ · MIT
 
-[查看卡片原图](docs/assets/overview.png) · [查看长文本预览](docs/assets/preview.png) · [查看搜索示例](docs/assets/search.png)
+</div>
+
+[![Filo 剪贴板卡片](https://cdn.jsdelivr.net/gh/Young1108/Filo@a724093/docs/assets/overview.png)](docs/assets/overview.png)
+
+<p align="center">
+  <a href="docs/assets/overview.png">卡片原图</a> ·
+  <a href="docs/assets/preview.png">长文本预览</a> ·
+  <a href="docs/assets/search.png">搜索界面</a>
+</p>
+
+## 安装
+
+打开 DMG，将 Filo 拖入「应用程序」。安装包采用临时签名，尚未经过 Apple 公证，macOS 可能阻止首次启动。 [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg.sha256)
 
 ## 让 Agent 帮我安装
+
+<details>
+<summary>展开并复制安装提示词</summary>
 
 把下面的提示词复制给能操作这台 Mac 的 Agent。
 
@@ -27,9 +46,11 @@
    若系统拦截启动或需要授权，请告诉我如何手动处理，不要绕过系统安全检查。
 ```
 
+</details>
+
 ## 第一次使用
 
-1. 打开 DMG，把 Filo 拖入「应用程序」。升级前先退出旧版本。需要导入旧记录时，请在首次启动前阅读[迁移说明](docs/build-and-deploy.md#迁移历史)。
+1. 升级前先退出旧版本。需要导入旧记录时，请在首次启动前阅读[迁移说明](docs/build-and-deploy.md#迁移历史)。
 2. 从「应用程序」打开 Filo。用入门页的三张示例卡片练习搜索和选择，练习不会改写剪贴板。
 3. 复制两段文字，按 **⇧⌘C** 呼出卡片，用方向键选中较早的那段。按 **Return** 复制，再回到目标应用按 **⌘V** 粘贴。
 
@@ -47,7 +68,7 @@
 | 从备忘录复制的地址 | `@app:notes 地址` |
 | 最近复制的文件 | `@文件` |
 
-![输入 @文本 设计 后，面板只显示匹配的文本卡片](docs/assets/search.png)
+![搜索结果](https://cdn.jsdelivr.net/gh/Young1108/Filo@a724093/docs/assets/search.png)
 
 **搜不到时**，先去掉关键词，保留 `@图片` 或来源应用。Filo 使用 Apple Vision 在本机识别图片文字，识别完成后会更新结果。没有可读文字的图片可按日期、来源或类型查找，目前不支持按画面描述搜索。
 
