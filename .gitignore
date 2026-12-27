@@ -15,6 +15,6 @@ dist/
 *.profraw
 *.profdata
 
-# Retired README banners retained locally
-/docs/assets/readme-banner.png
-/docs/assets/readme-banner-en.png
+# Python cache produced by local packaging and migration scripts
+__pycache__/
+*.py[cod]
