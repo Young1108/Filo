@@ -1,0 +1,6 @@
+project: Filo.xcodeproj
+retain_objc_accessible: true
+schemes:
+- Filo
+targets:
+- Filo

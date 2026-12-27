@@ -1,0 +1,59 @@
+name: Release DMG
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Artifact version label, for example 1.0.0"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-dmg:
+    runs-on: macos-26
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build Release
+        run: ./scripts/build-release.command
+
+      - name: Package DMG
+        env:
+          RELEASE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+        run: |
+          set -euo pipefail
+          export FILO_RELEASE_VERSION="${RELEASE_VERSION#v}"
+          export FILO_APP="$GITHUB_WORKSPACE/.build/Build/Products/Release/Filo.app"
+          ./scripts/package-dmg.sh
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: filo-dmg
+          path: |
+            dist/*.dmg
+            dist/*.sha256
+
+      - name: Create draft GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" \
+            dist/*.dmg dist/*.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Filo ${GITHUB_REF_NAME#v}" \
+            --generate-notes \
+            --draft

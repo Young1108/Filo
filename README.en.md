@@ -1,0 +1,47 @@
+<img src="docs/assets/filo.png" alt="Filo folded-page icon" width="88">
+
+# Filo
+
+A lightweight native clipboard manager for macOS. Press **⇧⌘C** to pick a recent clip, type to search, or open a preview when you need more context.
+
+[简体中文](README.md) · [Build and migration guide in Chinese](docs/build-and-deploy.md)
+
+![Filo showing a text preview above the card strip with sample clips](docs/assets/stack.png)
+
+## Everyday use
+
+Use ← and → to move between clips. Press Return to copy, Option–Return to paste, or Option–Shift–Return to paste plain text. These defaults change if you enable paste by default.
+
+Type directly into the strip to reveal search. Clear the query to collapse it. With an empty query, Space opens a preview. During a search, Space inserts a space and Control–Space toggles preview. You can remap that shortcut if it conflicts with input source switching.
+
+Use Command–E to edit a text clip and Command–Return to save. Option–P pins or unpins a clip. Option–Delete removes it. Escape closes the preview, clears the search, then dismisses the panel one step at a time.
+
+## Local search
+
+| Query | Result |
+| --- | --- |
+| `@yesterday @image invoice` | Images copied yesterday with “invoice” in the recognized text |
+| `@today @app:safari https` | Matches from Safari today |
+| `@pin @text meeting` | Pinned text clips mentioning a meeting |
+| `@file` | File references |
+
+Place filters before the search term. Dates use local time and the last copy date. The app filter accepts part of an app name or bundle identifier. Exact matching ignores case. Fuzzy, regular expression and mixed modes are also available in Settings.
+
+Filo searches titles. Generated text titles use up to 1,000 characters. Vision recognizes text from images locally and refreshes active searches when results arrive. You can filter images without text by type, date or source. Visual similarity search and external agents are outside this version.
+
+## Install and build
+
+The local DMG targets Apple silicon and macOS 26 or later. Drag Filo to Applications. Local builds are ad hoc signed and have no Apple notarization. To import a compatible database, quit both apps and run the [migration steps](docs/build-and-deploy.md#迁移历史) before first launch.
+
+History stays in the app sandbox. The default limit is 200 unpinned entries. Exclude sensitive apps and content in Settings. Direct paste requires Accessibility permission. You can also copy with Return and paste manually in the destination app.
+
+Build with full Xcode and the macOS 26 SDK or later. The first build fetches Swift packages.
+
+```sh
+./scripts/build-release.command
+./scripts/package-dmg.sh
+```
+
+Find the DMG and SHA-256 file in `dist/`. See [verification notes](docs/architecture.md) for performance methodology and test coverage.
+
+[MIT license](LICENSE)

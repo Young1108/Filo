@@ -1,0 +1,16 @@
+xcuserdata/
+Filo.xcodeproj/project.xcworkspace/xcshareddata
+.idea
+.DS_Store
+Filo/.DS_Store
+
+# Local build output (xcodebuild -derivedDataPath .build)
+.build/
+DerivedData/
+
+# Packaged release artifacts (scripts/package-dmg.sh)
+dist/
+
+# Optional test coverage output
+*.profraw
+*.profdata
