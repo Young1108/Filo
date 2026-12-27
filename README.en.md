@@ -1,16 +1,35 @@
-![Filo — a lightweight, native clipboard manager for macOS](docs/assets/readme-banner-en.png)
+# Filo
 
 A lightweight native clipboard manager for macOS. Press **⇧⌘C** to pick a recent clip, type to search, or open a preview when you need more context.
 
-**[Download Filo 1.2.0 for Mac (DMG)](https://github.com/Young1108/Filo/releases/download/v1.2.0/Filo-1.2.0-arm64.dmg)** · [Release notes](https://github.com/Young1108/Filo/releases/tag/v1.2.0)
+**[Download Filo 1.1.0 for Mac (DMG)](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg)** · [Release notes](https://github.com/Young1108/Filo/releases/tag/v1.1.0)
 
 Requires Apple silicon and macOS 26 or later. Open the DMG and drag Filo to Applications. The app is ad hoc signed and has no Apple notarization, so macOS may block first launch.
 
 [简体中文](README.md) · [Build and migration guide in Chinese](docs/build-and-deploy.md)
 
-![Filo showing a text preview above the card strip with sample clips](docs/assets/preview.png)
+[Preview a text clip](docs/assets/preview.png) · [Browse cards](docs/assets/overview.png) · [Search example](docs/assets/search.png)
 
-*Actual interface: cards keep the source app and copy time; Space opens a preview with pin, edit and delete actions.*
+## Ask an agent to install Filo
+
+Copy this prompt into an agent that can operate your Mac.
+
+```text
+Install Filo on this Mac and verify that it launches.
+
+1. Check the chip, macOS version and any installed copy of Filo.
+   If Filo is already up to date, just verify that it launches.
+2. Check the latest stable release at https://github.com/Young1108/Filo/releases/latest
+   and download the compatible DMG and its matching .sha256 file.
+3. Verify the DMG’s SHA-256. Stop and explain if the Mac is incompatible,
+   the checksum file is missing or verification fails.
+4. Install Filo.app in Applications and eject the disk image.
+   Ask before replacing an existing copy. Preserve settings and history.
+   Do not read clipboard contents.
+5. Launch Filo, report the version, path and launch result, and tell me how to open the panel.
+   If macOS blocks launch or requests permission, guide me through the manual steps.
+   Do not bypass system security checks.
+```
 
 ## Everyday use
 
@@ -37,11 +56,13 @@ Place filters before the search term. Dates use local time and the last copy dat
 
 Filo searches titles. Generated text titles use up to 1,000 characters. Vision recognizes text from images locally and refreshes active searches when results arrive. You can filter images without text by type, date or source. Visual similarity search and external agents are outside this version.
 
-## Trash and recovery
+## Trash and recovery on the main branch
+
+**The 1.1.0 download does not include Trash.** Check your selection before deleting a clip in that release. The following instructions apply to builds from `main`.
 
 Open Trash from the status-bar context menu or the card’s ellipsis menu. Restore any entry within 60 minutes; deleting a single card needs no confirmation.
 
-![Filo Trash showing deletion deadlines and restore buttons](docs/assets/trash.png)
+[View the Trash window](docs/assets/trash.png)
 
 The 60-minute window survives quitting the app. Expired entries are removed on the next launch, and restoring into a full history moves the oldest unpinned entry to Trash.
 
