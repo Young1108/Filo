@@ -4,7 +4,7 @@
 
 一款**轻量、原生、支持智能检索的 macOS 剪贴板工具**。平时用快捷键呼出，快速复制粘贴，需要找历史资料时，再展开搜索和预览。
 
-**[下载 Filo 1.0.0 安装包（DMG）](https://github.com/Young1108/Filo/releases/download/v1.0.0/Filo-1.0.0-arm64.dmg)** · [版本说明](https://github.com/Young1108/Filo/releases/tag/v1.0.0)
+**[下载 Filo 1.1.0 安装包（DMG）](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg)** · [版本说明](https://github.com/Young1108/Filo/releases/tag/v1.1.0)
 
 适用于 Apple 芯片 Mac，需 macOS 26 或更高版本。打开 DMG，将 Filo 拖入“应用程序”。安装包采用临时签名，未经 Apple 公证，系统可能阻止首次打开。
 

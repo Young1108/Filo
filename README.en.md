@@ -4,7 +4,7 @@
 
 A lightweight native clipboard manager for macOS. Press **⇧⌘C** to pick a recent clip, type to search, or open a preview when you need more context.
 
-**[Download Filo 1.0.0 for Mac (DMG)](https://github.com/Young1108/Filo/releases/download/v1.0.0/Filo-1.0.0-arm64.dmg)** · [Release notes](https://github.com/Young1108/Filo/releases/tag/v1.0.0)
+**[Download Filo 1.1.0 for Mac (DMG)](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg)** · [Release notes](https://github.com/Young1108/Filo/releases/tag/v1.1.0)
 
 Requires Apple silicon and macOS 26 or later. Open the DMG and drag Filo to Applications. The app is ad hoc signed and has no Apple notarization, so macOS may block first launch.
 

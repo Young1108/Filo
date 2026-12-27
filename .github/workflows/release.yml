@@ -9,7 +9,7 @@ on:
       version:
         description: "Artifact version label, for example 1.0.0"
         required: true
-        default: "1.0.0"
+        default: "1.1.0"
 
 permissions:
   contents: write
@@ -51,6 +51,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # 通过 GitHub 发布时也会创建标签，已有版本无需重复创建草稿。
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists for $GITHUB_REF_NAME"
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" \
             dist/*.dmg dist/*.sha256 \
             --repo "$GITHUB_REPOSITORY" \
