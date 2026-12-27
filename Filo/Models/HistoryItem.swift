@@ -78,6 +78,7 @@ class HistoryItem {
   var firstCopiedAt: Date = Date.now
   var lastCopiedAt: Date = Date.now
   var numberOfCopies: Int = 1
+  var deletedAt: Date?
   var pin: String?
   var title = ""
 

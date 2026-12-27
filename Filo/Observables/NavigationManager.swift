@@ -194,7 +194,10 @@ class NavigationManager { // swiftlint:disable:this type_body_length
     }
   }
 
+  private(set) weak var lastHighlighted: HistoryItemDecorator?
+
   private func selectInHistory(_ item: HistoryItemDecorator) {
+    lastHighlighted = item
     leadHistoryItem = item
     selection = .init(items: [item])
     footer.selectedItem = nil

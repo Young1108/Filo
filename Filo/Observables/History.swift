@@ -14,6 +14,9 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
   let logger = Logger(label: "com.young1108.Filo")
 
   var pasteStack: PasteStack?
+  private(set) var trashItems: [HistoryItem] = []
+  @ObservationIgnored private var expiryTask: Task<Void, Never>?
+  static let retention: TimeInterval = 3600
 
   var items: ConcatenatedCollection<HistoryItemDecorator> {
     switch Defaults[.pinTo] {
@@ -121,7 +124,11 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
 
   @MainActor
   func load() async throws {
-    let descriptor = FetchDescriptor<HistoryItem>()
+    let descriptor = FetchDescriptor<HistoryItem>(predicate: #Predicate { $0.deletedAt == nil })
+    trashItems = try Storage.shared.context.fetch(FetchDescriptor<HistoryItem>(
+      predicate: #Predicate { $0.deletedAt != nil }, sortBy: [SortDescriptor(\.deletedAt, order: .reverse)]
+    ))
+    purgeExpired()
     let results = try Storage.shared.context.fetch(descriptor)
     let decorators = sorter.sort(results).map { HistoryItemDecorator($0) }
     pinManager.load(from: decorators)
@@ -243,11 +250,11 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
       try? Storage.shared.context.transaction {
         try? Storage.shared.context.delete(
           model: HistoryItem.self,
-          where: #Predicate { $0.pin == nil }
+          where: #Predicate { $0.pin == nil && $0.deletedAt == nil }
         )
         try? Storage.shared.context.delete(
           model: HistoryItemContent.self,
-          where: #Predicate { $0.item?.pin == nil }
+          where: #Predicate { $0.item?.pin == nil && $0.item?.deletedAt == nil }
         )
       }
       Storage.shared.context.processPendingChanges()
@@ -263,6 +270,8 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
 
   @MainActor
   func clearAll() {
+    expiryTask?.cancel()
+    trashItems = []
     withLogging("Clearing all history") {
       allPinnedItems.forEach(cleanup)
       allUnpinnedItems.forEach(cleanup)
@@ -603,5 +612,122 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
       }
     }
     numberedItems = next
+  }
+}
+
+extension History {
+  @MainActor
+  func trashAll() {
+    guard trash(allPinnedItems + allUnpinnedItems) else { return }
+    Clipboard.shared.clear()
+    AppState.shared.popup.close()
+  }
+
+  @MainActor
+  @discardableResult
+  func trash(_ entries: [HistoryItemDecorator], at now: Date = .now) -> Bool {
+    let removed = entries.filter { $0.item.modelContext != nil && $0.item.deletedAt == nil }
+    guard !removed.isEmpty else { return false }
+    for entry in removed { entry.item.deletedAt = now }
+    do {
+      try Storage.shared.context.save()
+    } catch {
+      for entry in removed { entry.item.deletedAt = nil }
+      NSSound.beep()
+      return false
+    }
+    moveToTrash(removed)
+    return true
+  }
+
+  @MainActor
+  private func moveToTrash(_ removed: [HistoryItemDecorator]) {
+    let ids = Set(removed.map(\.id))
+    let navigator = AppState.shared.navigator
+    let selected = navigator.leadHistoryItem
+    let next = selected.flatMap { nearestVisible(to: $0) { !ids.contains($0.id) } }
+    for entry in removed {
+      cleanup(entry)
+      pinManager.remove(entry)
+    }
+    allUnpinnedItems.removeAll { ids.contains($0.id) }
+    sessionLog.removeValues { $0.deletedAt != nil }
+    trashItems.insert(contentsOf: removed.map(\.item), at: 0)
+    updateSearchResults()
+    if let selected, ids.contains(selected.id) { navigator.select(item: next) }
+    AppState.shared.popup.needsResize = true
+    scheduleExpiry()
+  }
+
+  @MainActor
+  @discardableResult
+  func restore(_ item: HistoryItem, now: Date = .now) -> Bool {
+    guard let date = item.deletedAt, trashItems.contains(item) else { return false }
+    guard date.addingTimeInterval(Self.retention) > now else {
+      purgeExpired(now: now)
+      return false
+    }
+    let pin = item.pin
+    if let pin, !availablePins.contains(pin) { item.pin = nil }
+    // 恢复和腾出容量在同一次保存中完成，避免按排序规则再次淘汰刚恢复的项目。
+    let displaced = item.pin == nil && allUnpinnedItems.count >= Defaults[.size]
+      ? allUnpinnedItems.last : nil
+    displaced?.item.deletedAt = now
+    item.deletedAt = nil
+    do {
+      try Storage.shared.context.save()
+    } catch {
+      item.deletedAt = date
+      item.pin = pin
+      displaced?.item.deletedAt = nil
+      NSSound.beep()
+      return false
+    }
+    trashItems.removeAll { $0 == item }
+    let entry = HistoryItemDecorator(item)
+    if entry.isPinned {
+      pinManager.add(entry)
+    } else {
+      if let displaced { moveToTrash([displaced]) }
+      insertUnpinned(entry)
+    }
+    updateSearchResults()
+    updateShortcuts()
+    AppState.shared.popup.needsResize = true
+    scheduleExpiry()
+    return true
+  }
+
+  @MainActor
+  func purgeExpired(now: Date = .now) {
+    let cutoff = now.addingTimeInterval(-Self.retention)
+    let expired = trashItems.filter { ($0.deletedAt ?? .distantFuture) <= cutoff }
+    if !expired.isEmpty {
+      let context = Storage.shared.context
+      do {
+        try context.save()
+        trashItems.removeAll { ($0.deletedAt ?? .distantFuture) <= cutoff }
+        for item in expired { deleteFromStorage(item) }
+        try context.save()
+      } catch {
+        context.rollback()
+        trashItems = (try? context.fetch(FetchDescriptor<HistoryItem>(
+          predicate: #Predicate { $0.deletedAt != nil }
+        ))) ?? expired
+        logger.error("Trash cleanup failed")
+      }
+    }
+    scheduleExpiry()
+  }
+
+  // 只为最近一次到期安排任务，按墙上时间计算，唤醒后立即重新核对。
+  private func scheduleExpiry() {
+    expiryTask?.cancel()
+    guard let date = trashItems.compactMap(\.deletedAt).min() else { return }
+    let delay = max(1, date.timeIntervalSinceNow + Self.retention)
+    expiryTask = Task { [weak self] in
+      do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+      self?.purgeExpired()
+    }
   }
 }

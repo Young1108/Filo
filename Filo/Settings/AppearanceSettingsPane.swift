@@ -1,7 +1,6 @@
 import AppKit
 import SwiftUI
 import Defaults
-import Settings
 
 struct AppearanceSettingsPane: View {
   @Default(.popupPosition) private var popupAt
@@ -16,7 +15,7 @@ struct AppearanceSettingsPane: View {
   @Default(.showInStatusBar) private var showInStatusBar
   @Default(.showSearch) private var showSearch
   @Default(.searchVisibility) private var searchVisibility
-  @Default(.showFooter) private var showFooter
+  @Default(.showApplicationIconsInStack) private var stackIcons
   @Default(.windowPosition) private var windowPosition
   @Default(.showApplicationIcons) private var showApplicationIcons
 
@@ -29,20 +28,6 @@ struct AppearanceSettingsPane: View {
     return formatter
   }()
 
-  private let numberOfItemsFormatter: NumberFormatter = {
-    let formatter = NumberFormatter()
-    formatter.minimum = 0
-    formatter.maximum = 100
-    return formatter
-  }()
-
-  private let titleLengthFormatter: NumberFormatter = {
-    let formatter = NumberFormatter()
-    formatter.minimum = 30
-    formatter.maximum = 200
-    return formatter
-  }()
-
   private let previewDelayFormatter: NumberFormatter = {
     let formatter = NumberFormatter()
     formatter.minimum = 200
@@ -51,8 +36,8 @@ struct AppearanceSettingsPane: View {
   }()
 
   var body: some View {
-    Settings.Container(contentWidth: 520) {
-      Settings.Section(label: { Text("LayoutMode", tableName: "AppearanceSettings") }) {
+    VStack(alignment: .leading, spacing: 5) {
+      row("LayoutMode") {
         Picker("", selection: $layoutMode) {
           ForEach(LayoutMode.allCases) { mode in
             Text(mode.description)
@@ -60,16 +45,20 @@ struct AppearanceSettingsPane: View {
         }
         .labelsHidden()
         .pickerStyle(.segmented)
-        .frame(width: 280)
+        .fixedSize()
         .onChange(of: layoutMode) { _, mode in
           if mode == .list { popupAt = .cursor }
         }
         .accessibilityLabel(Text("LayoutMode", tableName: "AppearanceSettings"))
       }
 
-      Settings.Section(label: { Text("PopupAt", tableName: "AppearanceSettings") }) {
+      row("PopupAt") {
         if layoutMode == .stack {
-          Text("PopupAtScreenBottom", tableName: "AppearanceSettings").foregroundStyle(.secondary)
+          Picker("PopupAt", selection: .constant(0)) {
+            Text("PopupAtScreenBottom", tableName: "AppearanceSettings").tag(0)
+          }
+          .labelsHidden().frame(width: 141, alignment: .leading).disabled(true)
+          .accessibilityLabel(Text("PopupAt", tableName: "AppearanceSettings"))
         } else {
           HStack {
             Picker("", selection: $popupAt) {
@@ -101,19 +90,24 @@ struct AppearanceSettingsPane: View {
         }
       }
 
-      Settings.Section(label: { Text("PinTo", tableName: "AppearanceSettings") }) {
+      row("PinTo") {
         Picker("", selection: $pinTo) {
-          ForEach(PinsPosition.allCases) { position in
-            Text(position.description)
+          if layoutMode == .stack {
+            Text("pin_left").tag(PinsPosition.top)
+            Text("pin_right").tag(PinsPosition.bottom)
+          } else {
+            ForEach(PinsPosition.allCases) { position in
+              Text(position.description)
+            }
           }
         }
         .labelsHidden()
         .frame(width: 141, alignment: .leading)
-        .help(Text("PinToTooltip", tableName: "AppearanceSettings"))
+        .help(Text(layoutMode == .stack ? "pin_horizontal_hint" : "PinToTooltip", tableName: "AppearanceSettings"))
         .accessibilityLabel(Text("PinTo", tableName: "AppearanceSettings"))
       }
 
-      Settings.Section(label: { Text("ImageHeight", tableName: "AppearanceSettings") }) {
+      row("ImageHeight") {
         HStack {
           TextField("", value: $imageHeight, formatter: imageHeightFormatter)
             .frame(width: 120)
@@ -125,14 +119,14 @@ struct AppearanceSettingsPane: View {
         }
       }
 
-      Settings.Section(title: "") {
+      row(nil) {
         Defaults.Toggle(key: .openPreviewAutomatically) {
           Text("OpenPreviewAutomatically", tableName: "AppearanceSettings")
         }
         .disabled(layoutMode == .stack)
       }
 
-      Settings.Section(label: { Text("PreviewDelay", tableName: "AppearanceSettings") }) {
+      row("PreviewDelay") {
         HStack {
           TextField("", value: $previewDelay, formatter: previewDelayFormatter)
             .frame(width: 120)
@@ -145,10 +139,7 @@ struct AppearanceSettingsPane: View {
         .disabled(layoutMode == .stack || !openPreviewAutomatically)
       }
 
-      Settings.Section(
-        bottomDivider: true,
-        label: { Text("HighlightMatches", tableName: "AppearanceSettings") }
-      ) {
+      row("HighlightMatches") {
         Picker("", selection: $highlightMatch) {
           ForEach(HighlightMatch.allCases) { match in
             Text(match.description)
@@ -160,7 +151,8 @@ struct AppearanceSettingsPane: View {
         .accessibilityLabel(Text("HighlightMatches", tableName: "AppearanceSettings"))
       }
 
-      Settings.Section(title: "") {
+      Divider().padding(.vertical, 8)
+      VStack(alignment: .leading, spacing: 8) {
         Defaults.Toggle(key: .showSpecialSymbols) {
           Text("ShowSpecialSymbols", tableName: "AppearanceSettings")
         }
@@ -186,7 +178,16 @@ struct AppearanceSettingsPane: View {
         Defaults.Toggle(key: .showRecentCopyInMenuBar) {
           Text("ShowRecentCopyInMenuBar", tableName: "AppearanceSettings")
         }
-        if layoutMode == .list {
+        .disabled(!showInStatusBar)
+        Toggle(isOn: layoutMode == .stack ? $stackIcons : $showApplicationIcons) {
+          Text("ShowApplicationIcons", tableName: "AppearanceSettings")
+        }
+        Defaults.Toggle(key: .showHexColorSwatch) {
+          Text("ShowHexColorSwatch", tableName: "AppearanceSettings")
+        }
+        .help(Text("ShowHexColorSwatchTooltip", tableName: "AppearanceSettings"))
+
+        VStack(alignment: .leading, spacing: 8) {
           HStack {
             Defaults.Toggle(key: .showSearch) {
               Text("ShowSearchField", tableName: "AppearanceSettings")
@@ -206,32 +207,33 @@ struct AppearanceSettingsPane: View {
           Defaults.Toggle(key: .showTitle) {
             Text("ShowTitleBeforeSearchField", tableName: "AppearanceSettings")
           }
-          Defaults.Toggle(key: .showApplicationIcons) {
-            Text("ShowApplicationIcons", tableName: "AppearanceSettings")
-          }
+          .disabled(!showSearch)
           Defaults.Toggle(key: .showFooter) {
             Text("ShowFooter", tableName: "AppearanceSettings")
           }
-          if !showFooter {
-            Text("OpenPreferencesWarning", tableName: "AppearanceSettings")
-              .fixedSize(horizontal: false, vertical: true)
-              .frame(maxWidth: 340, alignment: .leading)
-              .font(.callout)
-          }
-        } else {
-          Defaults.Toggle(key: .showApplicationIconsInStack) {
-            Text("ShowApplicationIconsInStack", tableName: "AppearanceSettings")
-          }
+          .help(Text("OpenPreferencesWarning", tableName: "AppearanceSettings"))
         }
-        Defaults.Toggle(key: .showHexColorSwatch) {
-          Text("ShowHexColorSwatch", tableName: "AppearanceSettings")
-        }
-        .help(Text("ShowHexColorSwatchTooltip", tableName: "AppearanceSettings"))
+        .disabled(layoutMode == .stack)
       }
+      .padding(.leading, 112)
     }
+    .padding(.horizontal, 26).padding(.vertical, 20)
+    .frame(width: 542)
+    .tint(.blue)
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
       screens = NSScreen.screens
     }
+  }
+
+  private func row<Content: View>(_ key: LocalizedStringKey?,
+                                  @ViewBuilder content: () -> Content) -> some View {
+    HStack(spacing: 12) {
+      Text(key ?? "", tableName: "AppearanceSettings")
+        .frame(width: 100, alignment: .trailing)
+      content()
+      Spacer(minLength: 0)
+    }
+    .frame(height: 26)
   }
 
   @ViewBuilder

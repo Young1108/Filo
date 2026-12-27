@@ -14,7 +14,7 @@ struct GeneralSettingsPane: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 17) {
+    VStack(alignment: .leading, spacing: 15) {
       HStack(spacing: 10) {
         Image(nsImage: NSApp.applicationIconImage)
           .resizable().frame(width: 48, height: 48).accessibilityHidden(true)
@@ -27,15 +27,16 @@ struct GeneralSettingsPane: View {
         Button("guide_open") { WelcomeWindow.shared.show() }
       }
 
-      HStack {
+      HStack(spacing: 24) {
         LaunchAtLogin.Toggle { Text("LaunchAtLogin", tableName: "GeneralSettings") }
-        Spacer()
+          .frame(maxWidth: .infinity, alignment: .leading)
         Toggle(isOn: $showIcon) { Text("ShowMenuIcon", tableName: "AppearanceSettings") }
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
       .toggleStyle(.switch).controlSize(.small)
       Divider()
 
-      Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 12) {
+      Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 12) {
         GridRow {
           shortcut("Open", tooltip: "OpenTooltip", name: .popup)
           shortcut("ShowPreview", tooltip: "ShowPreviewTooltip", name: .togglePreview)
@@ -57,10 +58,11 @@ struct GeneralSettingsPane: View {
           .labelsHidden().pickerStyle(.segmented).frame(maxWidth: .infinity)
       }
 
-      HStack {
+      HStack(spacing: 24) {
         Toggle(isOn: $paste) { Text("PasteAutomatically", tableName: "GeneralSettings") }
-        Spacer()
+          .frame(maxWidth: .infinity, alignment: .leading)
         Toggle(isOn: $plainText) { Text("PasteWithoutFormatting", tableName: "GeneralSettings") }
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
       .toggleStyle(.switch).controlSize(.small)
 
@@ -73,12 +75,18 @@ struct GeneralSettingsPane: View {
 
       if let notificationsURL {
         Divider()
-        Link(destination: notificationsURL) {
-          Label {
-            Text(NSLocalizedString("NotificationsAndSounds", tableName: "GeneralSettings", comment: "")
-              .replacingOccurrences(of: "􀱁", with: "").trimmingCharacters(in: .whitespaces))
-          } icon: {
-            Image(systemName: "arrow.up.forward.square")
+        HStack {
+          Button { TrashWindow.shared.show() } label: {
+            Label("trash_title", systemImage: "trash")
+          }.buttonStyle(.link)
+          Spacer()
+          Link(destination: notificationsURL) {
+            Label {
+              Text(NSLocalizedString("NotificationsAndSounds", tableName: "GeneralSettings", comment: "")
+                .replacingOccurrences(of: "􀱁", with: "").trimmingCharacters(in: .whitespaces))
+            } icon: {
+              Image(systemName: "arrow.up.forward.square")
+            }
           }
         }.font(.callout)
       }

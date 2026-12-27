@@ -17,6 +17,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     statusItem.autosaveName = "FiloMenu"
     statusItem.behavior = .removalAllowed
     statusItem.isVisible = Defaults[.showInStatusBar]
+    statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
     statusItem.button?.action = #selector(performStatusItemClick)
     statusItem.button?.image = Defaults[.menuIcon].image
     statusItem.button?.imagePosition = Defaults[.showRecentCopyInMenuBar] ? .imageLeft : .imageOnly
@@ -183,6 +184,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     let modifierFlags = (NSApp.currentEvent?.modifierFlags ?? [])
       .union(NSEvent.modifierFlags)
       .intersection(.deviceIndependentFlagsMask)
+
+    if NSApp.currentEvent?.type == .rightMouseUp || modifierFlags.contains(.control) {
+      guard let button = statusItem.button else { return }
+      AppState.shared.footer.showStatusMenu(button)
+      return
+    }
 
     if modifierFlags.contains(.option) {
       Defaults[.ignoreEvents].toggle()

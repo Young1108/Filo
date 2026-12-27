@@ -128,14 +128,9 @@ class AppState: Sendable {
 
   @MainActor
   func deleteSelection() {
-    guard let leadItem = navigator.leadHistoryItem else { return }
-    let nextUnselectedItem = history.nearestVisible(to: leadItem) { !$0.isSelected }
-
+    guard navigator.leadHistoryItem != nil else { return }
     withTransaction(Transaction()) {
-      navigator.selection.forEach { _, item in
-        history.delete(item)
-      }
-      navigator.select(item: nextUnselectedItem)
+      history.trash(navigator.selection.items)
     }
   }
 

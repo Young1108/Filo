@@ -157,7 +157,7 @@ struct StackCardView: View {
       appState.history.togglePin(item)
     }
     .accessibilityAction(named: Text("history_item_delete_action")) {
-      appState.history.delete(item)
+      appState.history.trash([item])
     }
   }
 

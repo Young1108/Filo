@@ -9,7 +9,7 @@
 "PopupAtLastPosition" = "Last position";
 "LayoutMode" = "Layout:";
 "LayoutModeList" = "Vertical list";
-"LayoutModeStack" = "Bottom card stack";
+"LayoutModeStack" = "Bottom card row";
 "PopupAtScreenBottom" = "Screen bottom";
 "PopupAtLastLocationReset" = "Reset position";
 "PopupAtTooltip" = "Change the location where popup appears.\nDefault: Cursor.";
@@ -42,3 +42,5 @@
 "ShowHexColorSwatchTooltip" = "Show color swatch next to hex color codes.";
 "ShowFooter" = "Show footer";
 "OpenPreferencesWarning" = "⚠️ Press ⌘, (command+comma) to open preferences when footer is hidden.";
+
+"pin_horizontal_hint" = "Choose which end of the row shows pinned cards.";
