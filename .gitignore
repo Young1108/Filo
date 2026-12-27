@@ -14,3 +14,7 @@ dist/
 # Optional test coverage output
 *.profraw
 *.profdata
+
+# Retired README banners retained locally
+/docs/assets/readme-banner.png
+/docs/assets/readme-banner-en.png
