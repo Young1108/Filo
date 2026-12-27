@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://cdn.jsdelivr.net/gh/Young1108/Filo@a724093/docs/assets/filo.png" width="84" height="84" alt="">
+<img src="https://raw.githubusercontent.com/Young1108/Filo/v1.2.0/docs/assets/filo.png" width="84" height="84" alt="">
 
 # Filo
 
@@ -14,7 +14,7 @@ Apple silicon · macOS 26+ · MIT
 
 </div>
 
-[![Filo clipboard cards](https://cdn.jsdelivr.net/gh/Young1108/Filo@a724093/docs/assets/overview.png)](docs/assets/overview.png)
+[![Filo clipboard cards](https://raw.githubusercontent.com/Young1108/Filo/v1.2.0/docs/assets/overview.png)](docs/assets/overview.png)
 
 <p align="center">
   <a href="docs/assets/overview.png">Card view</a> ·
@@ -85,7 +85,7 @@ Use Command–E to edit a text clip and Command–Return to save. Option–P pin
 | `@pin @text meeting` | Pinned text clips mentioning a meeting |
 | `@file` | File references |
 
-![Search results](https://cdn.jsdelivr.net/gh/Young1108/Filo@a724093/docs/assets/search.png)
+![Search results](https://raw.githubusercontent.com/Young1108/Filo/v1.2.0/docs/assets/search.png)
 
 Place filters before the search term. Dates use local time and the last copy date. The app filter accepts part of an app name or bundle identifier. Exact matching ignores case. Fuzzy, regular expression and mixed modes are also available in Settings.
 
