@@ -12,7 +12,11 @@ enum MenuIcon: String, CaseIterable, Identifiable, Defaults.Serializable {
   var image: NSImage {
     switch self {
     case .filo:
-      return NSImage(named: .filoStatusBar)!
+      let image = (NSImage(named: .filoStatusBar)?.copy() as? NSImage)
+        ?? NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Filo")!
+      image.size = NSSize(width: 17, height: 17)
+      image.isTemplate = true
+      return image
     case .clipboard:
       return NSImage(named: .clipboard)!
     case .scissors:

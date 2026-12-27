@@ -5,6 +5,8 @@ import SwiftUI
 // https://stackoverflow.com/questions/46023769/how-to-show-a-window-without-stealing-focus-on-macos
 class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
   var isPresented: Bool = false
+  private var cursorBounds: NSRect?
+  private var cursorLimit: CGFloat?
   var statusBarButton: NSStatusBarButton?
   let onClose: () -> Void
 
@@ -83,6 +85,8 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
   }
 
   func open(height: CGFloat, at popupPosition: PopupPosition = Defaults[.popupPosition]) {
+    cursorBounds = nil
+    cursorLimit = nil
     if AppState.shared.isStackLayout {
       let screen = NSScreen.forPopup
       let size = StackLayout.panelSize(for: screen)
@@ -102,9 +106,16 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
     isMovableByWindowBackground = true
 
     let size = Defaults[.windowSize]
-    let miniumHeight: CGFloat = AppState.shared.popup.minimumHeight
-    let finalWidth = min(frame.width, size.width)
-    let finalHeight = max(min(height, size.height), miniumHeight)
+    let minimumHeight: CGFloat = AppState.shared.popup.minimumHeight
+    if popupPosition == .cursor {
+      let mouse = NSEvent.mouseLocation
+      cursorBounds = NSScreen.screens.first { $0.frame.contains(mouse) }?.visibleFrame
+      if let bounds = cursorBounds {
+        cursorLimit = PopupPosition.cursorHeight(at: mouse, visibleFrame: bounds, minimum: minimumHeight)
+      }
+    }
+    let finalWidth = min(size.width, cursorBounds?.width ?? size.width)
+    let finalHeight = min(max(min(height, size.height), minimumHeight), cursorLimit ?? size.height)
     setContentSize(NSSize(width: finalWidth, height: finalHeight))
     setFrameOrigin(popupPosition.origin(size: frame.size, statusBarButton: statusBarButton))
     orderFrontRegardless()
@@ -118,21 +129,32 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
     }
   }
 
+  // 预览开合也沿用呼出时的可用范围，避免鼠标移动后列表跟着跳动。
+  func constrainedListFrame(_ proposed: NSRect) -> NSRect {
+    guard let bounds = cursorBounds, let limit = cursorLimit else { return proposed }
+    let width = min(bounds.width, proposed.width)
+    let height = min(limit, proposed.height)
+    return NSRect(x: max(bounds.minX, min(proposed.minX, bounds.maxX - width)),
+                  y: max(bounds.minY, min(proposed.maxY - height, bounds.maxY - height)),
+                  width: width, height: height)
+  }
+
   func verticallyResize(to newHeight: CGFloat) {
     // Stack layout has a fixed height; never resize it from content.
     guard !AppState.shared.isStackLayout else { return }
 
     var newSize = frame.size
-    newSize.height = newHeight
+    newSize.height = min(newHeight, cursorLimit ?? newHeight)
     var newOrigin = frame.origin
     // Bottom-docked panel keeps its bottom edge fixed and grows upward.
     if Defaults[.popupPosition] != .bottom {
       newOrigin.y += (frame.height - newSize.height)
     }
 
+    let target = constrainedListFrame(NSRect(origin: newOrigin, size: newSize))
     NSAnimationContext.runAnimationGroup { (context) in
       context.duration = 0.2
-      animator().setFrame(NSRect(origin: newOrigin, size: newSize), display: true)
+      animator().setFrame(target, display: true)
     }
   }
 
@@ -167,6 +189,10 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
 
     let preview = AppState.shared.preview
 
+    if inLiveResize {
+      cursorBounds = nil
+      cursorLimit = nil
+    }
     if inLiveResize && preview.resizingMode == .none {
       let screenPoint = NSEvent.mouseLocation
       let windowPoint = convertPoint(fromScreen: screenPoint)
@@ -207,6 +233,8 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
   }
 
   func windowWillMove(_ notification: Notification) {
+    cursorBounds = nil
+    cursorLimit = nil
     determinePreviewPlacement()
   }
 

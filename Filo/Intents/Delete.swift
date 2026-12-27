@@ -19,11 +19,11 @@ struct Delete: AppIntent, CustomIntentMigratedAppIntent {
     try await MainActor.run {
       let items = AppState.shared.history.items
       let index = number - positionOffset
-      guard items.count >= index else {
+      guard items.indices.contains(index) else {
         throw AppIntentError.notFound
       }
 
-      AppState.shared.history.delete(items[index])
+      AppState.shared.history.trash([items[index]])
     }
 
     return .result()

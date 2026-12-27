@@ -9,7 +9,7 @@
 "PopupAtLastPosition" = "最后位置";
 "LayoutMode" = "布局：";
 "LayoutModeList" = "垂直列表";
-"LayoutModeStack" = "底部卡片堆叠";
+"LayoutModeStack" = "底部卡片排列";
 "PopupAtScreenBottom" = "屏幕底部";
 "PopupAtLastLocationReset" = "重置位置";
 "PopupAtTooltip" = "更改弹窗显示的位置。\n默认：光标。";
@@ -42,3 +42,5 @@
 "OpenPreferencesWarning" = "⚠️ 隐藏底部菜单时仍可按 ⌘, (command+comma) 打开偏好设置。";
 "ShowHexColorSwatch" = "显示十六进制颜色色块";
 "ShowHexColorSwatchTooltip" = "在十六进制颜色代码旁边显示颜色色块。";
+
+"pin_horizontal_hint" = "选择置顶卡片在横排中的位置。";

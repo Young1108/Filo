@@ -29,18 +29,9 @@ class Footer: ItemsContainer {
       FooterItem(
         title: "clear",
         shortcuts: [KeyShortcut(key: .delete, modifierFlags: [.command, .option])],
-        help: "clear_tooltip",
-        confirmation: .init(
-          message: "clear_alert_message",
-          comment: "clear_alert_comment",
-          confirm: "clear_alert_confirm",
-          cancel: "clear_alert_cancel"
-        ),
-        suppressConfirmation: suppressClearAlert
+        help: "clear_tooltip"
       ) {
-        Task { @MainActor in
-          AppState.shared.history.clear()
-        }
+        AppState.shared.footer.clearCurrent()
       },
       FooterItem(
         title: "clear_all",
@@ -55,8 +46,11 @@ class Footer: ItemsContainer {
         suppressConfirmation: suppressClearAlert
       ) {
         Task { @MainActor in
-          AppState.shared.history.clearAll()
+          AppState.shared.history.trashAll()
         }
+      },
+      FooterItem(title: "trash_title") {
+        TrashWindow.shared.show()
       },
       FooterItem(
         title: "preferences",
@@ -80,5 +74,59 @@ class Footer: ItemsContainer {
         AppState.shared.quit()
       }
     ]
+  }
+}
+
+extension Footer {
+  var currentItem: HistoryItemDecorator? {
+    let state = AppState.shared
+    if !state.popup.isClosed(),
+       let target = state.navigator.leadHistoryItem ?? state.navigator.lastHighlighted,
+       state.history.items.contains(target) { return target }
+    return state.history.firstUnpinnedItem ?? state.history.firstPinnedItem
+  }
+
+  func clearCurrent() {
+    if let target = currentItem { History.shared.trash([target]) }
+  }
+
+  func makeStatusMenu() -> NSMenu {
+    let menu = NSMenu()
+    menu.autoenablesItems = false
+    let statusItemTitles = ["trash_title", "preferences", "about", "quit"]
+    for title in statusItemTitles {
+      let entry = NSMenuItem(title: NSLocalizedString(title, comment: ""),
+                             action: #selector(runMenuItem(_:)), keyEquivalent: "")
+      entry.target = self
+      entry.representedObject = items.first { $0.title == title }
+      menu.addItem(entry)
+    }
+    return menu
+  }
+
+  func showStatusMenu(_ button: NSStatusBarButton) {
+    let menu = makeStatusMenu()
+    menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.minY), in: button)
+  }
+
+  @objc private func runMenuItem(_ sender: NSMenuItem) {
+    if let entry = sender.representedObject as? HistoryItemDecorator {
+      History.shared.trash([entry])
+      return
+    }
+    guard let item = sender.representedObject as? FooterItem else { return }
+    perform(item)
+  }
+
+  func perform(_ item: FooterItem) {
+    if item.confirmation != nil && !Defaults[.suppressClearAlert] {
+      let alert = NSAlert()
+      alert.messageText = NSLocalizedString("clear_alert_message", comment: "")
+      alert.informativeText = NSLocalizedString("trash_hint", comment: "")
+      alert.addButton(withTitle: NSLocalizedString("clear_all", comment: ""))
+      alert.addButton(withTitle: NSLocalizedString("clear_alert_cancel", comment: ""))
+      guard alert.runModal() == .alertFirstButtonReturn else { return }
+    }
+    item.action()
   }
 }

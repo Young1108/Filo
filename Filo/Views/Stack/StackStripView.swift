@@ -9,11 +9,10 @@ struct StackStripView: View {
 
   @Environment(AppState.self) private var appState
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Default(.pinTo) private var pinTo
   @State private var search = StackSearchState()
 
   private var showsSearch: Bool { search.isVisible(query: searchQuery) }
-
-  @State private var confirmationItem: FooterItem?
 
   private var pinnedItems: [HistoryItemDecorator] {
     appState.history.pinnedItems
@@ -65,21 +64,6 @@ struct StackStripView: View {
       RoundedRectangle(cornerRadius: StackLayout.stripCornerRadius, style: .continuous)
         .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
     }
-    .alert(
-      confirmationItem?.confirmation?.message ?? "",
-      isPresented: Binding(
-        get: { confirmationItem != nil },
-        set: { if !$0 { confirmationItem = nil } }
-      )
-    ) {
-      Button(confirmationItem?.confirmation?.cancel ?? "Cancel", role: .cancel) {
-        confirmationItem = nil
-      }
-      Button(confirmationItem?.confirmation?.confirm ?? "OK", role: .destructive) {
-        confirmationItem?.action()
-        confirmationItem = nil
-      }
-    }
   }
 
   @ViewBuilder
@@ -101,14 +85,11 @@ struct StackStripView: View {
     Menu {
       ForEach(appState.footer.items) { item in
         Button {
-          if item.confirmation != nil {
-            confirmationItem = item
-          } else {
-            item.action()
-          }
+          appState.footer.perform(item)
         } label: {
           Text(LocalizedStringKey(item.title))
         }
+        .disabled(item.title == "clear" && appState.footer.currentItem == nil)
       }
     } label: {
       Image(systemName: "ellipsis")
@@ -121,21 +102,26 @@ struct StackStripView: View {
   }
 
   @ViewBuilder
+  private var pins: some View {
+    if !pinnedItems.isEmpty {
+      if pinTo == .top { StackPinsView(items: pinnedItems) }
+      if !unpinnedItems.isEmpty {
+        Divider().frame(height: StackLayout.cardHeight * 0.7).padding(.vertical, 4)
+      }
+      if pinTo == .bottom { StackPinsView(items: pinnedItems) }
+    }
+  }
+
+  @ViewBuilder
   private var cards: some View {
     ScrollView(.horizontal) {
       ScrollViewReader { proxy in
         LazyHStack(alignment: .top, spacing: StackLayout.cardSpacing) {
-          if !pinnedItems.isEmpty {
-            StackPinsView(items: pinnedItems)
-
-            Divider()
-              .frame(height: StackLayout.cardHeight * 0.7)
-              .padding(.vertical, 4)
-          }
-
+          if pinTo == .top { pins }
           ForEach(unpinnedItems) { item in
             StackCardView(item: item)
           }
+          if pinTo == .bottom { pins }
         }
         .padding(.horizontal, StackLayout.stripHorizontalPadding)
         .task(id: appState.navigator.scrollTarget) {

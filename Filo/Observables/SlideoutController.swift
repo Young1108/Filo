@@ -98,7 +98,7 @@ class SlideoutController {
   var state: SlideoutState = .closed
   var resizingMode: ResizingMode = .none
 
-  var nswindow: NSWindow? {
+  var nswindow: FloatingPanel<ContentView>? {
     return AppState.shared.appDelegate?.panel
   }
 
@@ -191,7 +191,7 @@ class SlideoutController {
           }
           context.duration = Self.animationDuration
           window.animator().setFrame(
-            NSRect(origin: newOrigin, size: newSize),
+            window.constrainedListFrame(NSRect(origin: newOrigin, size: newSize)),
             display: true
           )
         }

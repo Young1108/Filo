@@ -67,9 +67,27 @@ enum PopupPosition: String, CaseIterable, Identifiable, CustomStringConvertible,
     }
 
     let mouseLocation = NSEvent.mouseLocation
-    let point = NSPoint(x: mouseLocation.x, y: mouseLocation.y - size.height)
     let screen = NSScreen.screens.first { NSMouseInRect(mouseLocation, $0.frame, false) }
-    return constrained(point, ofSize: size, to: screen)
+    return Self.cursorOrigin(at: mouseLocation, size: size, visibleFrame: screen?.visibleFrame)
+  }
+
+  static func cursorHeight(at point: NSPoint, visibleFrame frame: NSRect, minimum: CGFloat) -> CGFloat {
+    let room = max(point.y - frame.minY, frame.maxY - point.y) - 8
+    return min(frame.height, max(minimum, room))
+  }
+
+  // 优先右下方，空间不足时向左或向上展开。所有坐标均为全局屏幕坐标。
+  static func cursorOrigin(at mouse: NSPoint, size: NSSize, visibleFrame: NSRect?) -> NSPoint {
+    let gap: CGFloat = 8
+    let right = mouse.x + gap
+    let below = mouse.y - gap - size.height
+    guard let bounds = visibleFrame else { return NSPoint(x: right, y: below) }
+    let left = mouse.x - gap - size.width
+    let above = mouse.y + gap
+    let x = right + size.width <= bounds.maxX || left < bounds.minX ? right : left
+    let y = below >= bounds.minY || above + size.height > bounds.maxY ? below : above
+    return NSPoint(x: max(bounds.minX, min(x, bounds.maxX - size.width)),
+                   y: max(bounds.minY, min(y, bounds.maxY - size.height)))
   }
 
   // Ensure that window doesn't spill over to an adjacent screen.

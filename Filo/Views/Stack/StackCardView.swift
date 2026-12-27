@@ -84,12 +84,6 @@ struct StackCardView: View {
           .accessibilityHidden(true)
       }
 
-      if !modifierFlags.flags.isEmpty && !item.shortcuts.isEmpty {
-        shortcutsBadge
-          .padding(6)
-          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-      }
-
       if showApplicationIcons {
         AppImageView(
           appImage: item.applicationImage,
@@ -106,10 +100,16 @@ struct StackCardView: View {
 
       let copiedAt = item.item.lastCopiedAt
       let formatter = Calendar.current.isDateInToday(copiedAt) ? Self.timeFormatter : Self.dateFormatter
-      Text(verbatim: formatter.string(from: copiedAt))
-        .font(.caption.monospacedDigit())
-        .foregroundStyle(Color.primary.opacity(0.76))
-        .lineLimit(1)
+      Group {
+        if !modifierFlags.flags.isEmpty && !item.shortcuts.isEmpty {
+          shortcutsBadge.font(.callout.weight(.medium))
+        } else {
+          Text(verbatim: formatter.string(from: copiedAt))
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(Color.primary.opacity(0.76))
+            .lineLimit(1)
+        }
+      }
         .padding(.trailing, 8)
         .padding(.bottom, 7)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
@@ -157,7 +157,7 @@ struct StackCardView: View {
       appState.history.togglePin(item)
     }
     .accessibilityAction(named: Text("history_item_delete_action")) {
-      appState.history.delete(item)
+      appState.history.trash([item])
     }
   }
 
@@ -200,6 +200,7 @@ struct StackCardView: View {
       }
     }
     .font(.body)
+    .lineSpacing(2)
     .lineLimit(StackLayout.cardTextLineLimit)
     .truncationMode(.tail)
     .frame(maxWidth: .infinity, alignment: .topLeading)

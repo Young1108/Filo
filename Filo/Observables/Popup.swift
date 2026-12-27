@@ -174,6 +174,17 @@ class Popup {
   }
 
   private func handleKeyDown(_ event: NSEvent) -> NSEvent? {
+    // 搜索框没有输入时才把退格当作删除历史。标记文本与编辑器优先。
+    if !isClosed(), event.window === AppState.shared.appDelegate?.panel,
+       event.keyCode == kVK_Delete, !event.isARepeat,
+       event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty,
+       History.shared.searchQuery.isEmpty,
+       (event.window?.firstResponder as? NSTextView)?.string.isEmpty != false,
+       (event.window?.firstResponder as? NSTextInputClient)?.hasMarkedText() != true,
+       NSApp.characterPickerWindow == nil, AppState.shared.navigator.leadHistoryItem != nil {
+      AppState.shared.footer.clearCurrent()
+      return nil
+    }
     if AppState.shared.isStackLayout, event.window !== AppState.shared.appDelegate?.panel { return event }
     if AppState.shared.isStackLayout, !isClosed(),
        event.keyCode == kVK_Escape, NSApp.characterPickerWindow == nil,

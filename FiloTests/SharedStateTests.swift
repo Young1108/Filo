@@ -159,6 +159,18 @@ extension SharedStateTests {
 }
 
 extension SharedStateTests {
+  @Test("Status icon context menu shows the four ordered actions")
+  @MainActor
+  static func statusIconContextMenuShowsFourOrderedActions() {
+    let menu = Footer().makeStatusMenu()
+    let titles = menu.items.compactMap { ($0.representedObject as? FooterItem)?.title }
+
+    #expect(menu.autoenablesItems == false)
+    #expect(titles == ["trash_title", "preferences", "about", "quit"])
+  }
+}
+
+extension SharedStateTests {
   @Test("Combined local filters honor date boundaries, OCR text and literal @ queries")
   @MainActor
   static func scopedSearch() throws {
@@ -222,5 +234,147 @@ extension SharedStateTests {
     #expect(practice.results.count == 3)
     #expect(Accessibility.dragItem().hasItemConformingToTypeIdentifier("public.file-url"))
     #expect(Clipboard.shared.pasteboard.changeCount == count)
+  }
+}
+
+extension SharedStateTests {
+  @Test("List opens beside the pointer, flips at corners and stays on the pointer display")
+  @MainActor
+  static func cursorPlacement() {
+    let bounds = NSRect(x: -1440, y: 40, width: 1440, height: 840)
+    let size = NSSize(width: 450, height: 320)
+    let center = NSPoint(x: bounds.midX, y: bounds.midY)
+    let height = PopupPosition.cursorHeight(at: center, visibleFrame: bounds, minimum: 100)
+    #expect(height < bounds.height / 2)
+    #expect(height > size.height)
+    for point in [NSPoint(x: -1410, y: 860), NSPoint(x: -20, y: 60),
+                  NSPoint(x: -110, y: 875), NSPoint(x: -900, y: 400)] {
+      let origin = PopupPosition.cursorOrigin(at: point, size: size, visibleFrame: bounds)
+      let panel = NSRect(origin: origin, size: size)
+      #expect(bounds.contains(panel))
+      #expect(!panel.contains(point))
+      #expect(min(abs(panel.minX - point.x), abs(panel.maxX - point.x)) <= 8)
+      #expect(min(abs(panel.minY - point.y), abs(panel.maxY - point.y)) <= 8)
+    }
+  }
+}
+
+extension SharedStateTests {
+  @Test("Trashed clips stay hidden across reloads and expire exactly at one hour")
+  @MainActor
+  static func trashRetention() async throws {
+    try #require(AppDelegate.isTesting && History.isRunningUnitTests)
+    let history = History.shared
+    history.clearAll()
+    defer { history.searchQuery = ""; history.clearAll() }
+    let context = Storage.shared.context
+    let item = HistoryItem()
+    item.title = "retention-test"
+    context.insert(item)
+    try context.save()
+    try await history.load()
+    let entry = try #require(history.firstUnpinnedItem)
+    let now = Date.now
+    #expect(history.trash([entry], at: now))
+    #expect(!history.trash([entry], at: now))
+    try await history.load()
+    #expect(history.items.isEmpty)
+    #expect(history.trashItems == [item])
+    #expect(history.restore(item, now: now.addingTimeInterval(3599)))
+    let restored = try #require(history.firstUnpinnedItem)
+    #expect(restored.item == item)
+    #expect(history.trash([restored], at: now))
+    #expect(!history.restore(item, now: now.addingTimeInterval(3600)))
+    #expect(history.trashItems.isEmpty)
+    #expect(try context.fetchCount(FetchDescriptor<HistoryItem>()) == 0)
+  }
+}
+
+extension SharedStateTests {
+  @Test("Restoring into a full history preserves both clips and their contents")
+  @MainActor
+  static func restoreAtCapacity() async throws {
+    try #require(AppDelegate.isTesting && History.isRunningUnitTests)
+    let history = History.shared
+    let originalSize = Defaults[.size]
+    Defaults[.size] = 1
+    history.clearAll()
+    defer { history.clearAll(); Defaults[.size] = originalSize }
+    let context = Storage.shared.context
+    for title in ["first", "second"] {
+      let item = HistoryItem()
+      item.title = title
+      context.insert(item)
+      item.contents = [HistoryItemContent(type: NSPasteboard.PasteboardType.string.rawValue,
+                                          value: Data(title.utf8))]
+      try context.save()
+      try await history.load()
+      if title == "first" {
+        let first = try #require(history.firstUnpinnedItem)
+        #expect(history.trash([first]))
+      }
+    }
+    let first = try #require(history.trashItems.first)
+    #expect(history.restore(first))
+    try await history.load()
+    #expect(history.firstUnpinnedItem?.title == "first")
+    #expect(history.trashItems.first?.title == "second")
+    #expect(history.trashItems.first?.contents.first?.value == Data("second".utf8))
+    history.clear()
+    try await history.load()
+    #expect(history.trashItems.first?.contents.first?.value == Data("second".utf8))
+  }
+}
+
+extension SharedStateTests {
+  @MainActor
+  @Test("Backspace edits search first, then trashes only the selected clip in each layout",
+        .enabled(if: ProcessInfo.processInfo.environment["FILO_PANEL_TEST"] == "1"))
+  static func panelBackspace() async throws {
+    try #require(AppDelegate.isTesting && History.isRunningUnitTests)
+    let state = AppState.shared
+    let history = state.history
+    let panel = try #require(state.appDelegate?.panel)
+    let previous = Defaults[.layoutMode]
+    state.debugSuppressAutoClose = true
+    defer {
+      panel.close()
+      history.clearAll()
+      state.debugSuppressAutoClose = false
+      Defaults[.layoutMode] = previous
+    }
+    func key(_ code: UInt16, _ chars: String) async throws {
+      let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+        characters: chars, charactersIgnoringModifiers: chars, isARepeat: false, keyCode: code))
+      NSApp.sendEvent(event)
+      try await Task.sleep(for: .milliseconds(200))
+    }
+    for layout in LayoutMode.allCases {
+      Defaults[.layoutMode] = layout
+      history.clearAll()
+      for title in ["first", "second"] {
+        let item = HistoryItem()
+        Storage.shared.context.insert(item)
+        item.title = title
+        item.contents = [HistoryItemContent(type: NSPasteboard.PasteboardType.string.rawValue,
+                                            value: Data(title.utf8))]
+      }
+      try Storage.shared.context.save()
+      try await history.load()
+      state.popup.open(height: 340)
+      try await Task.sleep(for: .milliseconds(400))
+      try await key(3, "f")
+      try #require(history.searchQuery == "f")
+      try await key(51, "\u{7f}")
+      try #require(history.searchQuery.isEmpty)
+      #expect(history.trashItems.isEmpty)
+      let selected = try #require(state.navigator.leadHistoryItem)
+      try await key(51, "\u{7f}")
+      #expect(history.trashItems == [selected.item])
+      #expect(history.items.count == 1)
+      #expect(state.navigator.leadHistoryItem != selected)
+      panel.close()
+    }
   }
 }
