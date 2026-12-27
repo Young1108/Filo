@@ -52,3 +52,6 @@
 "guide_failed" = "Go to System Settings → Privacy & Security → Accessibility.";
 "guide_manual" = "Copy, search and preview work without access. Reopen this guide in Filo’s General settings.";
 "guide_ready" = "By default, Option–Return pastes the selected clip. You can change the default action in General settings.";
+"hint_copy" = "Click to copy";
+"hint_paste" = "Click to paste";
+"hint_plain" = "Paste plain text";

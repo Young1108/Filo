@@ -51,40 +51,7 @@ struct AppearanceSettingsPane: View {
   }()
 
   var body: some View {
-    Settings.Container(contentWidth: 650) {
-      Settings.Section(label: { Text("PopupAt", tableName: "AppearanceSettings") }) {
-        HStack {
-          Picker("", selection: $popupAt) {
-            ForEach(PopupPosition.allCases) { position in
-              if position == .center || position == .lastPosition, screens.count > 1 {
-                screenPicker(for: position)
-              } else {
-                Text(position.description)
-              }
-            }
-          }
-          .labelsHidden()
-          .frame(width: 141, alignment: .leading)
-          .help(Text("PopupAtTooltip", tableName: "AppearanceSettings"))
-          .accessibilityLabel(Text("PopupAt", tableName: "AppearanceSettings"))
-
-          if popupAt == .lastPosition {
-            Button {
-              _windowPosition.reset()
-            } label: {
-              Image(systemName: "arrow.uturn.backward.circle.fill")
-                .imageScale(.large)
-            }
-            .buttonStyle(.borderless)
-            .help(Text("PopupAtLastLocationReset", tableName: "AppearanceSettings"))
-            .disabled(windowPosition == _windowPosition.defaultValue)
-          }
-        }
-        // The stack layout is a fixed bottom dock and ignores the popup
-        // position, so the setting is inert there.
-        .disabled(layoutMode == .stack)
-      }
-
+    Settings.Container(contentWidth: 520) {
       Settings.Section(label: { Text("LayoutMode", tableName: "AppearanceSettings") }) {
         Picker("", selection: $layoutMode) {
           ForEach(LayoutMode.allCases) { mode in
@@ -92,8 +59,46 @@ struct AppearanceSettingsPane: View {
           }
         }
         .labelsHidden()
-        .frame(width: 141, alignment: .leading)
+        .pickerStyle(.segmented)
+        .frame(width: 280)
+        .onChange(of: layoutMode) { _, mode in
+          if mode == .list { popupAt = .cursor }
+        }
         .accessibilityLabel(Text("LayoutMode", tableName: "AppearanceSettings"))
+      }
+
+      Settings.Section(label: { Text("PopupAt", tableName: "AppearanceSettings") }) {
+        if layoutMode == .stack {
+          Text("PopupAtScreenBottom", tableName: "AppearanceSettings").foregroundStyle(.secondary)
+        } else {
+          HStack {
+            Picker("", selection: $popupAt) {
+              ForEach(PopupPosition.allCases) { position in
+                if position == .center || position == .lastPosition, screens.count > 1 {
+                  screenPicker(for: position)
+                } else {
+                  Text(position.description)
+                }
+              }
+            }
+            .labelsHidden()
+            .frame(width: 141, alignment: .leading)
+            .help(Text("PopupAtTooltip", tableName: "AppearanceSettings"))
+            .accessibilityLabel(Text("PopupAt", tableName: "AppearanceSettings"))
+
+            if popupAt == .lastPosition {
+              Button {
+                _windowPosition.reset()
+              } label: {
+                Image(systemName: "arrow.uturn.backward.circle.fill")
+                  .imageScale(.large)
+              }
+              .buttonStyle(.borderless)
+              .help(Text("PopupAtLastLocationReset", tableName: "AppearanceSettings"))
+              .disabled(windowPosition == _windowPosition.defaultValue)
+            }
+          }
+        }
       }
 
       Settings.Section(label: { Text("PinTo", tableName: "AppearanceSettings") }) {
@@ -181,52 +186,47 @@ struct AppearanceSettingsPane: View {
         Defaults.Toggle(key: .showRecentCopyInMenuBar) {
           Text("ShowRecentCopyInMenuBar", tableName: "AppearanceSettings")
         }
-        HStack {
-          Defaults.Toggle(key: .showSearch) {
-            Text("ShowSearchField", tableName: "AppearanceSettings")
-          }
-
-          Picker("", selection: $searchVisibility) {
-            ForEach(SearchVisibility.allCases) { type in
-              Text(type.description)
+        if layoutMode == .list {
+          HStack {
+            Defaults.Toggle(key: .showSearch) {
+              Text("ShowSearchField", tableName: "AppearanceSettings")
             }
+
+            Picker("", selection: $searchVisibility) {
+              ForEach(SearchVisibility.allCases) { type in
+                Text(type.description)
+              }
+            }
+            .labelsHidden()
+            .scaledToFit()
+            .disabled(!showSearch)
+            .controlSize(.small)
+            .accessibilityLabel(Text("ShowSearchField", tableName: "AppearanceSettings"))
           }
-          .labelsHidden()
-          .scaledToFit()
-          .disabled(!showSearch)
-          .controlSize(.small)
-          .accessibilityLabel(Text("ShowSearchField", tableName: "AppearanceSettings"))
+          Defaults.Toggle(key: .showTitle) {
+            Text("ShowTitleBeforeSearchField", tableName: "AppearanceSettings")
+          }
+          Defaults.Toggle(key: .showApplicationIcons) {
+            Text("ShowApplicationIcons", tableName: "AppearanceSettings")
+          }
+          Defaults.Toggle(key: .showFooter) {
+            Text("ShowFooter", tableName: "AppearanceSettings")
+          }
+          if !showFooter {
+            Text("OpenPreferencesWarning", tableName: "AppearanceSettings")
+              .fixedSize(horizontal: false, vertical: true)
+              .frame(maxWidth: 340, alignment: .leading)
+              .font(.callout)
+          }
+        } else {
+          Defaults.Toggle(key: .showApplicationIconsInStack) {
+            Text("ShowApplicationIconsInStack", tableName: "AppearanceSettings")
+          }
         }
-        .disabled(layoutMode == .stack)
-        Defaults.Toggle(key: .showTitle) {
-          Text("ShowTitleBeforeSearchField", tableName: "AppearanceSettings")
-        }
-        .disabled(layoutMode == .stack)
-        Defaults.Toggle(key: .showApplicationIcons) {
-          Text("ShowApplicationIcons", tableName: "AppearanceSettings")
-        }
-        .disabled(layoutMode == .stack)
-        Defaults.Toggle(key: .showApplicationIconsInStack) {
-          Text("ShowApplicationIconsInStack", tableName: "AppearanceSettings")
-        }
-        .disabled(layoutMode != .stack)
         Defaults.Toggle(key: .showHexColorSwatch) {
           Text("ShowHexColorSwatch", tableName: "AppearanceSettings")
         }
         .help(Text("ShowHexColorSwatchTooltip", tableName: "AppearanceSettings"))
-
-        Defaults.Toggle(key: .showFooter) {
-          Text("ShowFooter", tableName: "AppearanceSettings")
-        }
-        .disabled(layoutMode == .stack)
-        // Settings.Section offers its content the full container width even though the content
-        // starts after the label column, so cap the width to make long translations wrap.
-        Text("OpenPreferencesWarning", tableName: "AppearanceSettings")
-          .fixedSize(horizontal: false, vertical: true)
-          .frame(maxWidth: 380, alignment: .leading)
-          .opacity(showFooter ? 0 : 1)
-          .controlSize(.small)
-          .foregroundStyle(.gray)
       }
     }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
@@ -265,6 +265,7 @@ struct AppearanceSettingsPane: View {
     case 0:
       return String(localized: "ActiveScreen", table: "AppearanceSettings")
     case _:
+      guard screens.indices.contains(screenIndex - 1) else { return labelForScreen(index: 0) }
       return screens[screenIndex - 1].localizedName
     }
   }

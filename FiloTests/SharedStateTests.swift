@@ -224,3 +224,25 @@ extension SharedStateTests {
     #expect(Clipboard.shared.pasteboard.changeCount == count)
   }
 }
+
+extension SharedStateTests {
+  @Test("List opens beside the pointer, flips at corners and stays on the pointer display")
+  @MainActor
+  static func cursorPlacement() {
+    let bounds = NSRect(x: -1440, y: 40, width: 1440, height: 840)
+    let size = NSSize(width: 450, height: 320)
+    let center = NSPoint(x: bounds.midX, y: bounds.midY)
+    let height = PopupPosition.cursorHeight(at: center, visibleFrame: bounds, minimum: 100)
+    #expect(height < bounds.height / 2)
+    #expect(height > size.height)
+    for point in [NSPoint(x: -1410, y: 860), NSPoint(x: -20, y: 60),
+                  NSPoint(x: -110, y: 875), NSPoint(x: -900, y: 400)] {
+      let origin = PopupPosition.cursorOrigin(at: point, size: size, visibleFrame: bounds)
+      let panel = NSRect(origin: origin, size: size)
+      #expect(bounds.contains(panel))
+      #expect(!panel.contains(point))
+      #expect(min(abs(panel.minX - point.x), abs(panel.maxX - point.x)) <= 8)
+      #expect(min(abs(panel.minY - point.y), abs(panel.maxY - point.y)) <= 8)
+    }
+  }
+}

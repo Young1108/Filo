@@ -14,10 +14,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
   @objc
   private lazy var statusItem: NSStatusItem = {
     let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    statusItem.autosaveName = "FiloMenu"
     statusItem.behavior = .removalAllowed
+    statusItem.isVisible = Defaults[.showInStatusBar]
     statusItem.button?.action = #selector(performStatusItemClick)
     statusItem.button?.image = Defaults[.menuIcon].image
-    statusItem.button?.imagePosition = .imageLeft
+    statusItem.button?.imagePosition = Defaults[.showRecentCopyInMenuBar] ? .imageLeft : .imageOnly
+    statusItem.button?.toolTip = "Filo"
     statusItem.button?.target = self
     return statusItem
   }()
@@ -67,7 +70,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     Task {
       for await value in Defaults.updates(.showInStatusBar) {
-        statusItem.isVisible = value
+        if statusItem.isVisible != value { statusItem.isVisible = value }
       }
     }
 
@@ -80,6 +83,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     synchronizeMenuIconText()
     Task {
       for await value in Defaults.updates(.showRecentCopyInMenuBar) {
+        statusItem.button?.imagePosition = value ? .imageLeft : .imageOnly
         if value {
           statusItem.button?.title = AppState.shared.menuIconText
         } else {

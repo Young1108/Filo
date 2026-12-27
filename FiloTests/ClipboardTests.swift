@@ -127,6 +127,8 @@ extension SharedStateTests {
       let copies = try await waitForCopies(expectingCopy: false, after: {
         pasteboard.declareTypes([.string], owner: nil)
         pasteboard.setString("bar", forType: .string)
+        // 在当前主线程周期处理，避免等待定时器时前台应用已切换。
+        clipboard.checkForChangesInPasteboard()
       })
       #expect(copies.isEmpty)
     }
@@ -139,6 +141,8 @@ extension SharedStateTests {
       let copies = try await waitForCopies(after: {
         pasteboard.declareTypes([.string], owner: nil)
         pasteboard.setString("bar", forType: .string)
+        // 在当前主线程周期处理，避免等待定时器时前台应用已切换。
+        clipboard.checkForChangesInPasteboard()
       })
       #expect(copies.count == 1)
     }

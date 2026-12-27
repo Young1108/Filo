@@ -4,14 +4,14 @@ import SwiftUI
 struct FiloApp: App {
   @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
-  // It's impossible to create sceneless application,
-  // so we are hacking this around by creating a menubar
-  // scene that is always hidden.
-  @State private var hiddenMenu: Bool = false
-
   var body: some Scene {
-    MenuBarExtra("", isInserted: $hiddenMenu) {
-      EmptyView()
-    }
+    // 只保留 AppDelegate 的状态项，避免隐藏场景占用菜单栏标识。
+    SwiftUI.Settings { EmptyView() }
+      .commands {
+        CommandGroup(replacing: .appSettings) {
+          Button("preferences") { AppState.shared.openPreferences() }
+            .keyboardShortcut(",", modifiers: .command)
+        }
+      }
   }
 }
