@@ -36,6 +36,7 @@
 "stack_empty" = "复制一段文字或一张图片，就会出现在这里";
 "stack_no_results" = "没有匹配的记录，试试更短的关键词";
 "stack_save" = "保存";
+"stack_scroll_indicator_accessibility_label" = "滚动卡片列表";
 "guide_open" = "入门与权限…";
 "guide_permission" = "让 Filo 帮你粘贴";
 "guide_title" = "欢迎使用 Filo";
@@ -48,10 +49,14 @@
 "guide_next" = "下一步";
 "guide_shortcut" = "平时用这个快捷键打开历史";
 "guide_menu" = "菜单栏中的 Filo";
-"guide_try" = "试着输入 Filo，再按回车或点选卡片";
+"guide_try" = "直接输入 apple，或按 ⌘F 搜索";
+"guide_tip" = "先按 ⌘2，再输入 apple。原来的第 2 项变成第 1 项，按 ⌘1 试试。Esc 清空搜索。";
+"guide_paste" = "按住 ⌘ 看编号，按对应数字直接粘贴";
+"guide_then_search" = "接着输入 apple";
+"guide_clear" = "按 Esc 清空";
+"guide_filtered" = "结果已重新编号。按 ⌘1 模拟粘贴第一项，或按 Esc 清空。";
+"guide_selected" = "已模拟粘贴";
 "guide_empty" = "没有匹配项。清空输入，再试试 Filo。";
-"guide_tip" = "实际使用时，直接打字就能搜索。没有搜索词时，按空格预览。";
-"guide_success" = "选中了！默认按回车复制，再到目标应用按 ⌘V 粘贴。";
 "guide_granted" = "辅助功能已开启，可以直接粘贴。";
 "guide_drag" = "打开系统设置，把下方的 Filo.app 拖进“辅助功能”列表，打开 Filo 旁的开关。拖不进去时，点列表下方的“＋”添加。";
 "guide_settings" = "打开辅助功能设置";

@@ -150,10 +150,11 @@ struct KeyHandlingView<Content: View>: View {
         }
 
         if let item = appState.history.pressedShortcutItem {
+          let flags = NSEvent.ModifierFlags.currentModifierFlags
           appState.navigator.select(item: item)
           Task {
             try? await Task.sleep(for: .milliseconds(50))
-            appState.history.select(item, flags: .currentModifierFlags)
+            appState.history.select(item, flags: flags)
           }
           return .handled
         }

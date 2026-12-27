@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import SwiftData
 import Defaults
 import Darwin
@@ -70,6 +71,106 @@ extension SharedStateTests {
 
 extension SharedStateTests {
   @MainActor
+  @Test("Stack row responds to mouse wheel scrolling",
+        .enabled(if: ProcessInfo.processInfo.environment["FILO_PANEL_TEST"] == "1"))
+  static func stackWheelScrolling() async throws {
+    try #require(AppDelegate.isTesting && History.isRunningUnitTests)
+    let state = AppState.shared
+    let history = state.history
+    let panel = try #require(state.appDelegate?.panel)
+    let previous = Defaults[.layoutMode]
+    state.debugSuppressAutoClose = true
+    Defaults[.layoutMode] = .stack
+    history.clearAll()
+    defer {
+      panel.close()
+      state.debugSuppressAutoClose = false
+      history.clearAll()
+      Defaults[.layoutMode] = previous
+    }
+    for index in 0..<12 {
+      let item = HistoryItem()
+      Storage.shared.context.insert(item)
+      item.title = "Stack item \(index)"
+      item.contents = [HistoryItemContent(type: NSPasteboard.PasteboardType.string.rawValue,
+                                          value: Data(item.title.utf8))]
+      item.lastCopiedAt = .now.addingTimeInterval(-Double(index))
+    }
+    try Storage.shared.context.save()
+    try await history.load()
+    panel.open(height: StackLayout.panelHeight())
+    try await Task.sleep(for: .milliseconds(500))
+
+    func scrollViews(in view: NSView) -> [NSScrollView] {
+      (view as? NSScrollView).map { [$0] } ?? [] + view.subviews.flatMap(scrollViews)
+    }
+    let contentView = try #require(panel.contentView)
+    let scrollViews = scrollViews(in: contentView)
+    let scrollView = try #require(scrollViews.first {
+      ($0.documentView?.frame.width ?? 0) > $0.contentView.bounds.width + 1
+    })
+    let clipView = scrollView.contentView
+    let maxOffsetX = try #require(scrollView.documentView).frame.width - clipView.bounds.width
+    state.navigator.scrollTarget = nil
+    var initialOffsetX = clipView.bounds.origin.x
+    for _ in 0..<20 {
+      clipView.scroll(to: NSPoint(x: maxOffsetX / 2, y: clipView.bounds.origin.y))
+      scrollView.reflectScrolledClipView(clipView)
+      try await Task.sleep(for: .milliseconds(25))
+      initialOffsetX = clipView.bounds.origin.x
+      if abs(initialOffsetX - maxOffsetX / 2) < 1 {
+        break
+      }
+    }
+    #expect(abs(initialOffsetX - maxOffsetX / 2) < 1)
+
+    let rectInWindow = scrollView.convert(scrollView.bounds, to: nil)
+    let rectOnScreen = panel.convertToScreen(rectInWindow)
+    let mainHeight = NSScreen.screens.first?.frame.height ?? 0
+    let point = CGPoint(x: rectOnScreen.midX, y: mainHeight - rectOnScreen.midY)
+    let cgEvent = try #require(CGEvent(
+      scrollWheelEvent2Source: CGEventSource(stateID: .hidSystemState),
+      units: .line,
+      wheelCount: 1,
+      wheel1: 5,
+      wheel2: 0,
+      wheel3: 0
+    ))
+    cgEvent.location = point
+    let event = try #require(NSEvent(cgEvent: cgEvent))
+    NSApp.postEvent(event, atStart: false)
+    try await Task.sleep(for: .milliseconds(900))
+
+    let finalOffsetX = clipView.bounds.origin.x
+    #expect(abs(finalOffsetX - initialOffsetX) > 1)
+    #expect(finalOffsetX >= 0 && finalOffsetX <= maxOffsetX)
+
+    let scrubber = StackScrollController()
+    scrubber.attach(scrollView)
+    try await Task.sleep(for: .milliseconds(100))
+    scrubber.scroll(toProgress: 0.75)
+    #expect(abs(clipView.bounds.origin.x - maxOffsetX * 0.75) < 1)
+    #expect(abs(scrubber.metrics.progress - 0.75) < 0.01)
+    scrubber.step(by: 0.5)
+    #expect(scrubber.metrics.progress == 1)
+    scrubber.detach()
+  }
+
+  @Test("Stack scroll metrics report bounded progress")
+  static func stackScrollMetrics() {
+    let start = StackScrollMetrics(viewportWidth: 400, contentWidth: 1000, offsetX: -20)
+    let middle = StackScrollMetrics(viewportWidth: 400, contentWidth: 1000, offsetX: 300)
+    let end = StackScrollMetrics(viewportWidth: 400, contentWidth: 1000, offsetX: 900)
+    let fits = StackScrollMetrics(viewportWidth: 1000, contentWidth: 400, offsetX: 0)
+
+    #expect(start.maxOffsetX == 600)
+    #expect(start.progress == 0)
+    #expect(middle.progress == 0.5)
+    #expect(end.progress == 1)
+    #expect(!fits.isScrollable)
+  }
+
+  @MainActor
   @Test("Native stack receives the first keystroke, filters, previews and reopens cleanly",
         .enabled(if: ProcessInfo.processInfo.environment["FILO_PANEL_TEST"] == "1"))
   static func stackInteraction() async throws {
@@ -125,6 +226,7 @@ extension SharedStateTests {
     try #require(history.searchQuery.isEmpty)
     print("STACK_WINDOW", panel.windowNumber)
     try await Task.sleep(for: .milliseconds(300))
+    state.navigator.select(item: history.firstUnpinnedItem)
     try key(124, "\u{f703}")
     try await Task.sleep(for: .milliseconds(200))
     #expect(state.navigator.leadHistoryItem?.title == samples[1])
@@ -225,13 +327,29 @@ extension SharedStateTests {
   @Test("First-run practice filters only examples and exposes the application as a file URL")
   static func practiceGuide() throws {
     let count = Clipboard.shared.pasteboard.changeCount
-    var practice = GuidePractice()
+    let practice = GuidePractice()
     practice.query = "fiLO"
     #expect(practice.results == ["Filo"])
     practice.query = "nothing"
     #expect(practice.results.isEmpty)
     practice.query = ""
     #expect(practice.results.count == 3)
+    let choseSecond = practice.choose(1)
+    #expect(choseSecond)
+    #expect(practice.picked == "developer.apple.com")
+    practice.query = "@文本 apple"
+    #expect(practice.picked == nil)
+    let staleNumber = practice.choose(1)
+    #expect(!staleNumber)
+    let choseFirst = practice.choose(0)
+    #expect(choseFirst)
+    #expect(practice.picked == "developer.apple.com")
+    for flags: NSEvent.ModifierFlags in [[], .option, .shift, [.option, .shift], [.command, .shift], .command] {
+      let key = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+        timestamp: 0, windowNumber: 0, context: nil, characters: "2", charactersIgnoringModifiers: "2",
+        isARepeat: false, keyCode: 19))
+      #expect(KeyShortcut.numberIndex(for: key) == (flags == .command ? 1 : nil))
+    }
     #expect(Accessibility.dragItem().hasItemConformingToTypeIdentifier("public.file-url"))
     #expect(Clipboard.shared.pasteboard.changeCount == count)
   }
@@ -343,8 +461,8 @@ extension SharedStateTests {
       state.debugSuppressAutoClose = false
       Defaults[.layoutMode] = previous
     }
-    func key(_ code: UInt16, _ chars: String) async throws {
-      let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+    func key(_ code: UInt16, _ chars: String, modifiers: NSEvent.ModifierFlags = []) async throws {
+      let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: modifiers,
         timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
         characters: chars, charactersIgnoringModifiers: chars, isARepeat: false, keyCode: code))
       NSApp.sendEvent(event)
@@ -353,7 +471,7 @@ extension SharedStateTests {
     for layout in LayoutMode.allCases {
       Defaults[.layoutMode] = layout
       history.clearAll()
-      for title in ["first", "second"] {
+      for title in ["first 设计", "second 设计"] {
         let item = HistoryItem()
         Storage.shared.context.insert(item)
         item.title = title
@@ -364,8 +482,22 @@ extension SharedStateTests {
       try await history.load()
       state.popup.open(height: 340)
       try await Task.sleep(for: .milliseconds(400))
+      let field = try #require(panel.firstResponder as? NSTextView)
+      let insertion = NSRange(location: NSNotFound, length: 0)
+      field.setMarkedText("she", selectedRange: NSRange(location: 3, length: 0), replacementRange: insertion)
+      try await Task.sleep(for: .milliseconds(80))
+      #expect(state.searchVisible)
+      field.insertText("设计", replacementRange: insertion)
+      try await Task.sleep(for: .milliseconds(100))
+      #expect(history.searchQuery == "设计")
+      #expect(history.items.count == 2)
+      history.searchQuery = ""
+      try await Task.sleep(for: .milliseconds(100))
+      try #require(panel.makeFirstResponder(nil))
       try await key(3, "f")
       try #require(history.searchQuery == "f")
+      #expect(history.items.count == 1)
+      #expect(history.firstUnpinnedItem?.title == "first 设计")
       try await key(51, "\u{7f}")
       try #require(history.searchQuery.isEmpty)
       #expect(history.trashItems.isEmpty)
@@ -374,7 +506,70 @@ extension SharedStateTests {
       #expect(history.trashItems == [selected.item])
       #expect(history.items.count == 1)
       #expect(state.navigator.leadHistoryItem != selected)
+      try await key(3, "f", modifiers: .command)
+      #expect(state.searchVisible)
+      try await key(51, "\u{7f}")
+      #expect(history.items.count == 1)
+      let editor = try #require(panel.firstResponder as? NSTextView)
+      editor.setMarkedText("she", selectedRange: NSRange(location: 3, length: 0), replacementRange: insertion)
+      #expect(editor.hasMarkedText())
+      editor.insertText("设计", replacementRange: insertion)
+      try await Task.sleep(for: .milliseconds(100))
+      #expect(history.searchQuery == "设计")
+      #expect(history.items.count == 1)
+      editor.insertText("稿", replacementRange: insertion)
+      try await Task.sleep(for: .milliseconds(100))
+      #expect(history.items.isEmpty)
+      try await key(53, "\u{1b}")
+      #expect(history.searchQuery.isEmpty && panel.isPresented)
       panel.close()
+      #expect(!state.popup.searchRequested)
+      state.popup.open(height: 340)
+      try await Task.sleep(for: .milliseconds(350))
+      let remaining = try #require(history.firstUnpinnedItem)
+      history.searchQuery = "设计"
+      try await key(18, "1", modifiers: .command)
+      #expect(!panel.isPresented)
+      #expect(Clipboard.shared.pasteboard.string(forType: .string) == remaining.title)
     }
+  }
+}
+
+
+extension SharedStateTests {
+  @MainActor
+  @Test("Practice accepts the same numeric shortcuts without touching the clipboard",
+        .enabled(if: ProcessInfo.processInfo.environment["FILO_PANEL_TEST"] == "1"))
+  static func practiceWindow() async throws {
+    try #require(AppDelegate.isTesting && History.isRunningUnitTests)
+    let count = Clipboard.shared.pasteboard.changeCount
+    let panel = WelcomePanel(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+    panel.isReleasedWhenClosed = false
+    panel.titlebarAppearsTransparent = true
+    let practice = GuidePractice()
+    panel.contentView = NSHostingView(rootView: WelcomeView(permissions: false, window: panel, practice: practice))
+    panel.setContentSize(WelcomeView.size)
+    panel.center()
+    NSApp.activate(ignoringOtherApps: true)
+    panel.makeKeyAndOrderFront(nil)
+    defer { panel.close() }
+    try await Task.sleep(for: .milliseconds(450))
+    func command(_ code: UInt16, _ character: String) throws {
+      let event = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+        characters: character, charactersIgnoringModifiers: character, isARepeat: false, keyCode: code))
+      panel.sendEvent(event)
+    }
+    try command(19, "2")
+    #expect(practice.picked == "developer.apple.com")
+    try command(3, "f")
+    let field = try #require(panel.firstResponder as? NSTextView)
+    field.insertText("apple", replacementRange: NSRange(location: NSNotFound, length: 0))
+    try await Task.sleep(for: .milliseconds(200))
+    #expect(practice.results == ["developer.apple.com"])
+    #expect(practice.picked == nil)
+    try command(18, "1")
+    #expect(practice.picked == "developer.apple.com")
+    #expect(Clipboard.shared.pasteboard.changeCount == count)
   }
 }

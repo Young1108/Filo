@@ -35,10 +35,7 @@ struct ContentView: View {
               )
 
               VStack(alignment: .leading, spacing: 0) {
-                HistoryListView(
-                  searchQuery: $appState.history.searchQuery,
-                  searchFocused: $searchFocused
-                )
+                HistoryListView()
 
                 FooterView(footer: appState.footer)
               }
@@ -48,9 +45,6 @@ struct ContentView: View {
                 value: appState.history.pasteStack?.id
               )
               .padding(.horizontal, Popup.horizontalPadding)
-              .onAppear {
-                searchFocused = true
-              }
               .onMouseMove {
                 appState.navigator.isKeyboardNavigating = false
               }

@@ -19,8 +19,7 @@ struct ListHeaderView: View {
           .padding(.leading, 5)
       }
 
-      SearchFieldView(placeholder: "search_placeholder", query: $searchQuery)
-        .focused($searchFocused)
+      SearchFieldView(placeholder: "search_placeholder", query: $searchQuery, focused: $searchFocused)
         .frame(maxWidth: .infinity)
         .onChange(of: scenePhase) {
           if scenePhase == .background && !searchQuery.isEmpty {

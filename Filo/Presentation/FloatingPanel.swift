@@ -76,6 +76,20 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
     }
   }
 
+  func focusSearchField() {
+    guard !AppState.shared.isEditingItem, attachedSheet == nil, let contentView else { return }
+    func searchField(in view: NSView) -> NSTextField? {
+      if let field = view as? NSTextField, field.isEditable { return field }
+      for child in view.subviews {
+        if let field = searchField(in: child) { return field }
+      }
+      return nil
+    }
+    if let field = searchField(in: contentView), field.currentEditor() == nil {
+      makeFirstResponder(field)
+    }
+  }
+
   func toggle(height: CGFloat, at popupPosition: PopupPosition = Defaults[.popupPosition]) {
     if isPresented {
       close()
@@ -253,6 +267,11 @@ class FloatingPanel<Content: View>: NSPanel, NSWindowDelegate {
   }
 
   func windowDidBecomeKey(_ notification: Notification) {
+    Task { @MainActor [weak self] in
+      guard let self, isKeyWindow, firstResponder === self else { return }
+      contentView?.layoutSubtreeIfNeeded()
+      focusSearchField()
+    }
     AppState.shared.enablePreviewAutoOpen()
 
     if AppState.shared.navigator.leadHistoryItem != nil {

@@ -65,7 +65,7 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     }
 
     let key = Sauce.shared.key(for: Int(event.keyCode))
-    return items.first { $0.shortcuts.contains(where: { $0.key == key }) }
+    return pinnedItems.first { $0.shortcuts.contains(where: { $0.key == key }) }
   }
 
   private let search = Search()
@@ -600,13 +600,18 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     item.item.title = title
   }
 
+  func numberedItem(at index: Int) -> HistoryItemDecorator? {
+    guard numberedItems.indices.contains(index) else { return nil }
+    return numberedItems[index]
+  }
+
   private func updateUnpinnedShortcuts() {
-    let next = Array(unpinnedItems.lazy.filter(\.isVisible).prefix(9))
+    let next = Array(unpinnedItems.lazy.filter(\.isVisible).prefix(KeyShortcut.numbers.count))
     for item in numberedItems where item.isUnpinned && !next.contains(item) {
       item.shortcuts = []
     }
     for (offset, item) in next.enumerated() {
-      let shortcuts = KeyShortcut.create(character: String(offset + 1))
+      let shortcuts = [KeyShortcut(key: KeyShortcut.numbers[offset])]
       if !item.shortcuts.elementsEqual(shortcuts, by: { $0.key == $1.key && $0.modifierFlags == $1.modifierFlags }) {
         item.shortcuts = shortcuts
       }

@@ -125,6 +125,9 @@ class Clipboard {
 
   // Based on https://github.com/Clipy/Clipy/blob/develop/Clipy/Sources/Services/PasteService.swift.
   func paste() {
+    #if DEBUG
+    guard !History.isRunningUnitTests else { return }
+    #endif
     guard Accessibility.check() else { return }
 
     // Add flag that left/right modifier key has been pressed.

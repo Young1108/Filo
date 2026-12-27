@@ -29,6 +29,7 @@
 "stack_empty" = "Copy text or an image to get started";
 "stack_no_results" = "No matches. Try a shorter query.";
 "stack_save" = "Save";
+"stack_scroll_indicator_accessibility_label" = "Scroll card row";
 "guide_open" = "Quick start and permissions…";
 "guide_permission" = "Paste directly with Filo";
 "guide_title" = "Welcome to Filo";
@@ -41,10 +42,14 @@
 "guide_next" = "Continue";
 "guide_shortcut" = "Open your history with";
 "guide_menu" = "Filo in the menu bar";
-"guide_try" = "Type Filo, then press Return or click a card";
+"guide_try" = "Type apple or press ⌘F to search";
+"guide_tip" = "Press ⌘2, then type apple. The second card becomes the first. Try ⌘1 or press Esc to clear the search.";
+"guide_paste" = "Hold ⌘ to see numbers. Press a number to paste.";
+"guide_then_search" = "Now type apple";
+"guide_clear" = "Esc to reset";
+"guide_filtered" = "Results are renumbered. Press ⌘1 to try the first match or Esc to clear.";
+"guide_selected" = "Simulated paste";
 "guide_empty" = "No matches. Clear the field and try Filo.";
-"guide_tip" = "In the panel, type to search. With an empty search, press Space to preview.";
-"guide_success" = "Selected! By default, Return copies a clip. Press ⌘V in the destination app.";
 "guide_granted" = "Accessibility is on. Direct paste is ready.";
 "guide_drag" = "Open Settings, drag Filo.app below into the Accessibility list and turn on Filo. You can also use the + button below the list.";
 "guide_settings" = "Open Accessibility Settings";

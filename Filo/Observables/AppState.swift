@@ -30,10 +30,12 @@ class AppState: Sendable {
   }
 
   var searchVisible: Bool {
+    if popup.searchRequested { return true }
+    if isStackLayout { return popup.search.isVisible(query: history.searchQuery) }
     if !Defaults[.showSearch] { return false }
     switch Defaults[.searchVisibility] {
     case .always: return true
-    case .duringSearch: return !history.searchQuery.isEmpty
+    case .duringSearch: return popup.search.isVisible(query: history.searchQuery)
     }
   }
 

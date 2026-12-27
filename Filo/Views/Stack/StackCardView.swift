@@ -101,7 +101,7 @@ struct StackCardView: View {
       let copiedAt = item.item.lastCopiedAt
       let formatter = Calendar.current.isDateInToday(copiedAt) ? Self.timeFormatter : Self.dateFormatter
       Group {
-        if !modifierFlags.flags.isEmpty && !item.shortcuts.isEmpty {
+        if !item.shortcuts.isEmpty && (item.isPinned ? !modifierFlags.flags.isEmpty : modifierFlags.flags == .command) {
           shortcutsBadge.font(.callout.weight(.medium))
         } else {
           Text(verbatim: formatter.string(from: copiedAt))

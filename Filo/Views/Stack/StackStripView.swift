@@ -10,9 +10,8 @@ struct StackStripView: View {
   @Environment(AppState.self) private var appState
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Default(.pinTo) private var pinTo
-  @State private var search = StackSearchState()
-
-  private var showsSearch: Bool { search.isVisible(query: searchQuery) }
+  @StateObject private var scrollController = StackScrollController()
+  private var showsSearch: Bool { appState.searchVisible }
 
   private var pinnedItems: [HistoryItemDecorator] {
     appState.history.pinnedItems
@@ -45,12 +44,6 @@ struct StackStripView: View {
       }
     }
     .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: showsSearch)
-    .onReceive(NotificationCenter.default.publisher(for: NSText.didChangeNotification)) { event in
-      guard searchFocused, let editor = event.object as? NSTextView,
-            editor === NSApp.keyWindow?.firstResponder else { return }
-      search.composing = editor.hasMarkedText()
-    }
-    .onChange(of: searchFocused) { if !searchFocused { search.composing = false } }
     .padding(.vertical, StackLayout.stripVerticalPadding)
     .background {
       if #available(macOS 26.0, *) {
@@ -64,13 +57,19 @@ struct StackStripView: View {
       RoundedRectangle(cornerRadius: StackLayout.stripCornerRadius, style: .continuous)
         .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
     }
+    .overlay(alignment: .bottom) {
+      StackScrollIndicator(controller: scrollController)
+        .padding(.leading, StackLayout.stripHorizontalPadding)
+        .padding(.trailing, StackLayout.stripHorizontalPadding + 34)
+        .frame(maxWidth: .infinity, alignment: .bottom)
+    }
+    .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: scrollController.metrics.isScrollable)
   }
 
   @ViewBuilder
   private var header: some View {
     HStack(spacing: 8) {
-      SearchFieldView(placeholder: "search_placeholder", query: $searchQuery)
-        .focused($searchFocused)
+      SearchFieldView(placeholder: "search_placeholder", query: $searchQuery, focused: $searchFocused)
         .accessibilityIdentifier("stack-search")
         .frame(maxWidth: StackLayout.searchMaxWidth)
 
@@ -144,6 +143,6 @@ struct StackStripView: View {
     // drives the scrollbar freely instead.
     .scrollIndicators(.never, axes: .horizontal)
     .frame(height: StackLayout.cardHeight)
-    .background(HorizontalScrollWheelBridge())
+    .background(HorizontalScrollWheelBridge(controller: scrollController))
   }
 }

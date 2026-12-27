@@ -101,14 +101,7 @@ struct GeneralSettingsPane: View {
     HStack {
       Text(title, tableName: "GeneralSettings")
       Spacer(minLength: 4)
-      KeyboardShortcuts.Recorder(for: name, onChange: { shortcut in
-        guard name == .popup else { return }
-        if shortcut == nil {
-          AppState.shared.popup.deinitEventsMonitor()
-        } else {
-          AppState.shared.popup.initEventsMonitor()
-        }
-      })
+      KeyboardShortcuts.Recorder(for: name)
       .frame(width: 134)
       .help(Text(tooltip, tableName: "GeneralSettings"))
       .accessibilityLabel(Text(title, tableName: "GeneralSettings"))

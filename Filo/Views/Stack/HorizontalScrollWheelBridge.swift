@@ -3,65 +3,111 @@ import Defaults
 import SwiftUI
 
 /// Converts vertical scroll-wheel deltas into horizontal scrolling for the
-/// card row, so the wheel drives the scrollbar the same way it drives a web
-/// page. Native horizontal trackpad swipes pass through untouched.
+/// card row. Native horizontal trackpad swipes pass through untouched.
 ///
-/// The row must not use `.scrollTargetBehavior(.viewAligned)`: that behavior
-/// snaps the row back to the nearest card once scrolling stops, which reads as
-/// the row jumping backwards after every wheel gesture.
+/// The row must not use `.scrollTargetBehavior(.viewAligned)`: snapping the
+/// row to the nearest card after every wheel gesture makes the row jump
+/// backwards once scrolling stops.
 struct HorizontalScrollWheelBridge: NSViewRepresentable {
+  let controller: StackScrollController
+
   func makeNSView(context: Context) -> NSView {
-    BridgeView()
+    BridgeView(controller: controller)
   }
 
-  func updateNSView(_ nsView: NSView, context: Context) {}
+  func updateNSView(_ nsView: NSView, context: Context) {
+    // Content width changes do not notify the bridge by themselves. Resolve
+    // again after SwiftUI finishes laying out the updated card row.
+    DispatchQueue.main.async { [weak nsView] in
+      (nsView as? BridgeView)?.refresh()
+    }
+  }
 }
 
 private final class BridgeView: NSView {
+  private let controller: StackScrollController
   private var monitor: Any?
   private weak var resolvedScrollView: NSScrollView?
+  private weak var observedWindow: NSWindow?
+
+  init(controller: StackScrollController) {
+    self.controller = controller
+    super.init(frame: .zero)
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
+  }
 
   override func viewDidMoveToWindow() {
     super.viewDidMoveToWindow()
 
     if window == nil {
       removeMonitor()
+      removeWindowObserver()
+      controller.detach()
     } else {
       installMonitor()
+      installWindowObserver()
+      DispatchQueue.main.async { [weak self] in
+        self?.refresh()
+      }
     }
   }
 
-  // `monitor` is non-Sendable, so the cleanup must run on the view's actor.
+  // `monitor` is non-Sendable, so cleanup must run on the view's actor.
   isolated deinit {
     removeMonitor()
+    removeWindowObserver()
   }
 
-  /// Resolved lazily on every event: when the bridge is attached, the SwiftUI
-  /// scroll view is not necessarily an ancestor yet.
+  func refresh() {
+    guard window != nil else { return }
+    _ = resolveScrollView()
+  }
+
+  /// Resolved lazily because the SwiftUI scroll view is not necessarily an
+  /// ancestor when the bridge is first attached.
   private func resolveScrollView() -> NSScrollView? {
-    if let cached = resolvedScrollView, cached.window === window { return cached }
+    if let cached = resolvedScrollView, cached.window === window {
+      controller.attach(cached)
+      return cached
+    }
+
+    resolvedScrollView = nil
     var current: NSView? = superview
     while let view = current {
-      if let scrollView = view as? NSScrollView {
+      if let scrollView = view as? NSScrollView,
+         let documentView = scrollView.documentView,
+         Self.isCardRowScrollView(scrollView, documentView: documentView) {
+        resolvedScrollView = scrollView
+        controller.attach(scrollView)
+        removeWindowObserver()
         return scrollView
       }
       current = view.superview
     }
 
-    guard let contentView = window?.contentView else { return nil }
-    resolvedScrollView = Self.firstHorizontallyScrollableScrollView(in: contentView)
-    return resolvedScrollView
+    guard let contentView = window?.contentView,
+          let scrollView = Self.firstCardRowScrollView(in: contentView) else {
+      return nil
+    }
+    resolvedScrollView = scrollView
+    controller.attach(scrollView)
+    removeWindowObserver()
+    return scrollView
   }
 
-  private static func firstHorizontallyScrollableScrollView(in view: NSView) -> NSScrollView? {
+  private static func firstCardRowScrollView(in view: NSView) -> NSScrollView? {
     if let scrollView = view as? NSScrollView,
        let documentView = scrollView.documentView,
-       documentView.frame.width > scrollView.contentView.bounds.width + 1 {
+       Self.isCardRowScrollView(scrollView, documentView: documentView) {
       return scrollView
     }
 
     for subview in view.subviews {
-      if let found = firstHorizontallyScrollableScrollView(in: subview) {
+      if let found = firstCardRowScrollView(in: subview) {
         return found
       }
     }
@@ -69,59 +115,97 @@ private final class BridgeView: NSView {
     return nil
   }
 
+  private static func isCardRowScrollView(_ scrollView: NSScrollView, documentView: NSView) -> Bool {
+    let viewport = scrollView.contentView.bounds
+    let matchesRowHeight = abs(viewport.height - StackLayout.cardHeight) < 2
+    let exceedsCardWidth = viewport.width > StackLayout.cardWidth * 2
+    return (matchesRowHeight && exceedsCardWidth) ||
+      documentView.frame.width > viewport.width + 1
+  }
+
   private func installMonitor() {
     guard monitor == nil else { return }
 
     monitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel]) { [weak self] event in
       guard let self else { return event }
-      guard Defaults[.layoutMode] == .stack else { return event }
-      guard !AppState.shared.isEditingItem else { return event }
-      guard event.window === self.window else { return event }
-
-      guard let scrollView = self.resolveScrollView() else { return event }
-
-      // Leave the wheel alone outside the card row (e.g. inside the bubble).
-      let frameInWindow = scrollView.convert(scrollView.bounds, to: nil)
-      guard frameInWindow.contains(event.locationInWindow) else { return event }
-
-      let deltaX = event.scrollingDeltaX
-      let deltaY = event.scrollingDeltaY
-      // Only remap predominantly vertical wheel movement; horizontal trackpad
-      // swipes keep the native scrolling.
-      guard abs(deltaY) > abs(deltaX) else { return event }
-
-      // AppKit reports a positive `scrollingDeltaY` when the wheel is rolled
-      // down, which scrolls forward through the row (content moves left).
-      let scale: CGFloat = event.hasPreciseScrollingDeltas ? 1 : 10
-      let clipView = scrollView.contentView
-      var origin = clipView.bounds.origin
-      origin.x += deltaY * scale
-      let maxOrigin = max(0, (scrollView.documentView?.frame.width ?? 0) - clipView.bounds.width)
-      origin.x = min(max(origin.x, 0), maxOrigin)
-
-      if event.hasPreciseScrollingDeltas || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-        // Trackpad deltas arrive as a continuous stream; applying them 1:1 is
-        // exactly what the native scroller does.
-        clipView.scroll(origin)
-        scrollView.reflectScrolledClipView(clipView)
-      } else {
-        // A classic wheel reports whole notches, so each one would otherwise
-        // land as a visible jump. Glide instead.
-        NSAnimationContext.runAnimationGroup { context in
-          context.duration = 0.14
-          context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-          clipView.animator().setBoundsOrigin(origin)
-        }
-        scrollView.reflectScrolledClipView(clipView)
-      }
-
-      return nil
+      return self.handleScroll(event) ? nil : event
     }
+  }
+
+  private func installWindowObserver() {
+    guard observedWindow == nil, let window else { return }
+    observedWindow = window
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(windowDidUpdate),
+      name: NSWindow.didUpdateNotification,
+      object: window
+    )
+  }
+
+  @objc
+  private func windowDidUpdate() {
+    guard resolvedScrollView == nil else {
+      removeWindowObserver()
+      return
+    }
+    _ = resolveScrollView()
+  }
+
+  private func handleScroll(_ event: NSEvent) -> Bool {
+    guard Defaults[.layoutMode] == .stack else { return false }
+    guard !AppState.shared.isEditingItem else { return false }
+    guard let window, let scrollView = resolveScrollView() else { return false }
+
+    let clipView = scrollView.contentView
+    guard let documentView = scrollView.documentView,
+          documentView.frame.width > clipView.bounds.width + 1 else {
+      return false
+    }
+
+    guard let location = locationInWindow(event, window: window) else { return false }
+    let frameInWindow = scrollView.convert(scrollView.bounds, to: nil)
+    guard frameInWindow.contains(location) else { return false }
+
+    let deltaX = event.scrollingDeltaX
+    let deltaY = event.scrollingDeltaY
+    // Horizontal trackpad swipes and tilt wheels keep AppKit's native path.
+    guard abs(deltaY) > abs(deltaX) else { return false }
+
+    let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    let animated = !event.hasPreciseScrollingDeltas && !reduceMotion
+    return controller.scroll(byDeltaY: deltaY, precise: event.hasPreciseScrollingDeltas, animated: animated)
+  }
+
+  private func locationInWindow(_ event: NSEvent, window: NSWindow) -> NSPoint? {
+    if event.window === window ||
+        (event.windowNumber > 0 && event.windowNumber == window.windowNumber) {
+      return event.locationInWindow
+    }
+
+    // Reposted wheel events have no attached window and carry screen
+    // coordinates. Supporting them keeps event injection and UI automation
+    // compatible with the same handler.
+    if event.window == nil || event.windowNumber == 0 {
+      return window.convertPoint(fromScreen: event.locationInWindow)
+    }
+
+    return nil
   }
 
   private func removeMonitor() {
     guard let monitor else { return }
     NSEvent.removeMonitor(monitor)
     self.monitor = nil
+  }
+
+  private func removeWindowObserver() {
+    guard let observedWindow else { return }
+    NotificationCenter.default.removeObserver(
+      self,
+      name: NSWindow.didUpdateNotification,
+      object: observedWindow
+    )
+    self.observedWindow = nil
   }
 }

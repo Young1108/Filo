@@ -38,6 +38,8 @@ class Popup {
     22
   }
 
+  var search = StackSearchState()
+  var searchRequested = false
   var needsResize = false
   var height: CGFloat = 0
   var headerHeight: CGFloat = 0
@@ -88,6 +90,8 @@ class Popup {
   }
 
   func reset() {
+    search.composing = false
+    searchRequested = false
     state = .toggle
     KeyboardShortcuts.enable(.popup)
     // Escape closes the panel without necessarily selecting an item. Leaving
@@ -166,7 +170,8 @@ class Popup {
     let state = AppState.shared
     if state.bubblePreview.state.isOpen {
       state.bubblePreview.close()
-    } else if !state.history.searchQuery.isEmpty {
+    } else if searchRequested || !state.history.searchQuery.isEmpty {
+      searchRequested = false
       state.history.searchQuery = ""
     } else {
       close()
@@ -174,11 +179,34 @@ class Popup {
   }
 
   private func handleKeyDown(_ event: NSEvent) -> NSEvent? {
+    if let panel = AppState.shared.appDelegate?.panel, panel.isPresented, event.window === panel,
+       (panel.firstResponder as? NSTextInputClient)?.hasMarkedText() != true {
+      if let index = KeyShortcut.numberIndex(for: event),
+         NSApp.characterPickerWindow == nil, let item = History.shared.numberedItem(at: index) {
+        AppState.shared.navigator.select(item: item)
+        History.shared.select(item, flags: HistoryItemAction.paste.modifierFlags)
+        return nil
+      }
+      if panel.firstResponder === panel && event.modifierFlags.isDisjoint(with: [.command, .control]) {
+        panel.focusSearchField()
+      }
+      if event.modifierFlags.intersection([.command, .control, .option, .shift]) == .command,
+         event.charactersIgnoringModifiers?.lowercased() == "f" {
+        searchRequested = true
+        panel.focusSearchField()
+        return nil
+      }
+      if searchRequested && !AppState.shared.isStackLayout && event.keyCode == kVK_Escape {
+        searchRequested = false
+        History.shared.searchQuery = ""
+        return nil
+      }
+    }
     // 搜索框没有输入时才把退格当作删除历史。标记文本与编辑器优先。
     if !isClosed(), event.window === AppState.shared.appDelegate?.panel,
        event.keyCode == kVK_Delete, !event.isARepeat,
        event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty,
-       History.shared.searchQuery.isEmpty,
+       !searchRequested, History.shared.searchQuery.isEmpty,
        (event.window?.firstResponder as? NSTextView)?.string.isEmpty != false,
        (event.window?.firstResponder as? NSTextInputClient)?.hasMarkedText() != true,
        NSApp.characterPickerWindow == nil, AppState.shared.navigator.leadHistoryItem != nil {
@@ -313,7 +341,7 @@ class Popup {
       .subtracting([.capsLock, .numericPad, .function])
     guard modifiers.isEmpty else { return false }
 
-    guard History.shared.searchQuery.isEmpty else { return false }
+    guard !searchRequested, History.shared.searchQuery.isEmpty else { return false }
     guard event.keyCode == kVK_Space else { return false }
 
     NotificationCenter.default.post(name: .stackTogglePreview, object: nil)

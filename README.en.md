@@ -8,7 +8,7 @@
 
 Press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> to open your history. Start typing to find text in clips and screenshots.
 
-**[Download Filo 1.1.0](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg)** · [Install with an agent](#ask-an-agent-to-install-filo) · [Search examples](#local-search) · [Releases](https://github.com/Young1108/Filo/releases) · [简体中文](README.md)
+**[Download Filo 1.2.0](https://github.com/Young1108/Filo/releases/download/v1.2.0/Filo-1.2.0-arm64.dmg)** · [Install with an agent](#ask-an-agent-to-install-filo) · [Quick demo](#search-and-quick-paste) · [Releases](https://github.com/Young1108/Filo/releases) · [简体中文](README.md)
 
 Apple silicon · macOS 26+ · MIT
 
@@ -24,7 +24,7 @@ Apple silicon · macOS 26+ · MIT
 
 ## Installation
 
-Open the DMG and drag Filo to Applications. The app is ad hoc signed and has not been notarized by Apple. macOS may block first launch. [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.1.0/Filo-1.1.0-arm64.dmg.sha256)
+Open the DMG and drag Filo to Applications. The app is ad hoc signed and has not been notarized by Apple. macOS may block first launch. [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.2.0/Filo-1.2.0-arm64.dmg.sha256)
 
 ## Ask an agent to install Filo
 
@@ -52,6 +52,22 @@ Install Filo on this Mac and verify that it launches.
 
 </details>
 
+## Search and quick paste
+
+Place the cursor in the destination app. Press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> to open Filo, then release the keys.
+
+| Goal | Try it |
+| --- | --- |
+| Paste the second clip | Hold <kbd>⌘</kbd> to see numbers and press <kbd>2</kbd>. Filo closes and pastes at the cursor. |
+| Search first | Start typing or press <kbd>⌘</kbd> <kbd>F</kbd>. Matches are renumbered. Press <kbd>⌘</kbd> <kbd>1</kbd> to paste the first numbered result. |
+| Edit a query | Delete removes a character. Press Esc to dismiss a search opened with ⌘F. |
+
+**⌘ + 1–9** always pastes directly and requires Accessibility permission. It targets the first nine unpinned results in either layout. Pins keep their own shortcuts. You can type digits and Shift symbols such as `@` in search.
+
+**Practice with samples** in General → Quick start and permissions. Press ⌘2, type `apple`, then press ⌘1. The same card, `developer.apple.com`, moves from second to first. Practice leaves your clipboard and document untouched.
+
+The bottom card layout scrolls horizontally with a mouse wheel. When cards overflow, a slim position bar appears in the existing bottom padding and can be dragged to jump through history. It hides when every card fits and never adds height. Horizontal trackpad gestures keep native momentum.
+
 ## Everyday use
 
 Use ← and → to move between clips. Press Return to copy, Option–Return to paste, or Option–Shift–Return to paste plain text. These defaults change if you enable paste by default.
@@ -75,9 +91,7 @@ Place filters before the search term. Dates use local time and the last copy dat
 
 Filo searches titles. Generated text titles use up to 1,000 characters. Vision recognizes text from images locally and refreshes active searches when results arrive. You can filter images without text by type, date or source. Visual similarity search and external agents are outside this version.
 
-## Trash and recovery on the main branch
-
-**The 1.1.0 download does not include Trash.** Check your selection before deleting a clip in that release. The following instructions apply to builds from `main`.
+## Trash and recovery
 
 Open Trash from the status-bar context menu or the card’s ellipsis menu. Restore any entry within 60 minutes; deleting a single card needs no confirmation.
 

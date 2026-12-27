@@ -3,8 +3,17 @@ import SwiftUI
 struct SearchFieldView: View {
   var placeholder: LocalizedStringKey
   @Binding var query: String
+  @FocusState.Binding var focused: Bool
+  @Environment(\.scenePhase) private var scenePhase
 
   @Environment(AppState.self) private var appState
+
+  private func updateComposition(_ notification: Notification) {
+    guard let editor = notification.object as? NSTextView,
+          editor.window === appState.appDelegate?.panel,
+          editor === editor.window?.firstResponder, !appState.isEditingItem else { return }
+    appState.popup.search.composing = editor.hasMarkedText()
+  }
 
   var body: some View {
     ZStack {
@@ -21,6 +30,25 @@ struct SearchFieldView: View {
           .accessibilityHidden(true)
 
         TextField(placeholder, text: $query)
+          .focused($focused)
+          .task(id: scenePhase) {
+            guard scenePhase == .active else {
+              focused = false
+              return
+            }
+            await Task.yield()
+            guard !Task.isCancelled, !appState.isEditingItem else { return }
+            focused = true
+          }
+          .onReceive(NotificationCenter.default.publisher(for: NSTextView.didChangeSelectionNotification)) {
+            updateComposition($0)
+          }
+          .onReceive(NotificationCenter.default.publisher(for: NSText.didChangeNotification)) {
+            updateComposition($0)
+          }
+          .onChange(of: focused) {
+            if !focused { appState.popup.search.composing = false }
+          }
           .disableAutocorrection(true)
           .lineLimit(1)
           .textFieldStyle(.plain)
@@ -46,9 +74,10 @@ struct SearchFieldView: View {
 }
 
 #Preview {
-  return List {
-    SearchFieldView(placeholder: "search_placeholder", query: .constant(""))
-    SearchFieldView(placeholder: "search_placeholder", query: .constant("search"))
+  @Previewable @FocusState var focused: Bool
+  List {
+    SearchFieldView(placeholder: "search_placeholder", query: .constant(""), focused: $focused)
+    SearchFieldView(placeholder: "search_placeholder", query: .constant("search"), focused: $focused)
   }
   .frame(width: 300)
   .environment(\.locale, .init(identifier: "en"))

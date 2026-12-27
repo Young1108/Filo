@@ -41,7 +41,7 @@ struct StackContentView: View {
             item: leadItem,
             cardFrame: cardFrames[leadItem.id],
             panelSize: geo.size,
-            headerHeight: searchQuery.isEmpty ? 0 : StackLayout.headerRowHeight + StackLayout.headerToCardsSpacing,
+            headerHeight: appState.searchVisible ? StackLayout.headerRowHeight + StackLayout.headerToCardsSpacing : 0,
             focusRequest: focusRequest
           )
           .zIndex(1)
@@ -69,16 +69,11 @@ struct StackContentView: View {
       appState.bubblePreview.state = .open
       focusRequest += 1
     }
-    .onChange(of: scenePhase) {
+    .onChange(of: scenePhase, initial: true) {
       if scenePhase == .active {
-        // Defense in depth: a stale query must never survive into a new open,
-        // even if the panel was dismissed through a path that skipped reset().
-        searchQuery = ""
-        searchFocused = true
         appState.navigator.isKeyboardNavigating = true
         appState.navigator.select(item: appState.history.firstUnpinnedItem ?? appState.history.firstPinnedItem)
       } else {
-        searchFocused = false
         appState.bubblePreview.close()
         modifierFlags.flags = []
         appState.navigator.isKeyboardNavigating = true

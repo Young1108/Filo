@@ -41,10 +41,11 @@ python3 scripts/test-import.py
 常规单元测试使用内存数据库和独立剪贴板。单独测试面板时，请在空闲的桌面运行以下命令。面板会短暂取得键盘焦点，运行时避免键入其他文字。完整的 `FiloUITests` 会操作外部应用和系统剪贴板，建议使用独立测试账户。
 
 ```sh
-xcodebuild -project Filo.xcodeproj -scheme Filo -derivedDataPath .build \
+TEST_RUNNER_FILO_PANEL_TEST=1 xcodebuild -project Filo.xcodeproj -scheme Filo -derivedDataPath .build \
   -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM="" \
   -disableAutomaticPackageResolution -skipPackageUpdates -enableCodeCoverage NO \
-  FILO_PANEL_TEST=1 '-only-testing:FiloTests/SharedStateTests/stackInteraction()' test
+  '-only-testing:FiloTests/SharedStateTests/stackInteraction()' \
+  '-only-testing:FiloTests/SharedStateTests/panelBackspace()' test
 ```
 
 ## 本机替换与回退

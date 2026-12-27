@@ -2,9 +2,6 @@ import Defaults
 import SwiftUI
 
 struct HistoryListView: View {
-  @Binding var searchQuery: String
-  @FocusState.Binding var searchFocused: Bool
-
   @Environment(AppState.self) private var appState
   @Environment(ModifierFlags.self) private var modifierFlags
   @Environment(\.scenePhase) private var scenePhase
@@ -116,9 +113,8 @@ struct HistoryListView: View {
             appState.navigator.scrollTarget = nil
           }
         }
-        .onChange(of: scenePhase) {
+        .onChange(of: scenePhase, initial: true) {
           if scenePhase == .active {
-            searchFocused = true
             appState.navigator.isKeyboardNavigating = true
             appState.navigator.select(item: appState.history.firstUnpinnedItem ?? appState.history.firstPinnedItem)
             appState.preview.enableAutoOpen()

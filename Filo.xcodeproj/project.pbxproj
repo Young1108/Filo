@@ -16,6 +16,7 @@
 		B1085432C9C88BCF48E14EF5 /* ItemEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CB9AA2FDB09E07D030B3222 /* ItemEditorModel.swift */; };
 		22649441D085A0140C9590DA /* CardFramePreference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA3BC444C0EF8FD332376FB /* CardFramePreference.swift */; };
 		3821F552BA2BD65A9EF060D2 /* HorizontalScrollWheelBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C7E57A0E045DA3628E1B390 /* HorizontalScrollWheelBridge.swift */; };
+		A7F4C2D19B8E4F60A1C3D5E9 /* StackScrollController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F4C2D19B8E4F60A1C3D5E8 /* StackScrollController.swift */; };
 		A52ADD1EB47C85078D58A4BC /* StackCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFAB608ECA6DF254B73C2348 /* StackCardView.swift */; };
 		659DF38715AD6116E9726CF3 /* StackContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1405335E374BD427F4E27A /* StackContentView.swift */; };
 		4345EAB63E87F8ED1C7E7059 /* StackPinsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA07191957734FF9739529C2 /* StackPinsView.swift */; };
@@ -216,6 +217,7 @@
 		9CB9AA2FDB09E07D030B3222 /* ItemEditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemEditorModel.swift; sourceTree = "<group>"; };
 		3BA3BC444C0EF8FD332376FB /* CardFramePreference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stack/CardFramePreference.swift; sourceTree = "<group>"; };
 		8C7E57A0E045DA3628E1B390 /* HorizontalScrollWheelBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stack/HorizontalScrollWheelBridge.swift; sourceTree = "<group>"; };
+		A7F4C2D19B8E4F60A1C3D5E8 /* StackScrollController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stack/StackScrollController.swift; sourceTree = "<group>"; };
 		EFAB608ECA6DF254B73C2348 /* StackCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stack/StackCardView.swift; sourceTree = "<group>"; };
 		7A1405335E374BD427F4E27A /* StackContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stack/StackContentView.swift; sourceTree = "<group>"; };
 		AA07191957734FF9739529C2 /* StackPinsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stack/StackPinsView.swift; sourceTree = "<group>"; };
@@ -761,6 +763,7 @@
 				BF9815108BAE1E16479BAAA5 /* StackBubbleEditorView.swift */,
 				3BA3BC444C0EF8FD332376FB /* CardFramePreference.swift */,
 				8C7E57A0E045DA3628E1B390 /* HorizontalScrollWheelBridge.swift */,
+				A7F4C2D19B8E4F60A1C3D5E8 /* StackScrollController.swift */,
 				EFAB608ECA6DF254B73C2348 /* StackCardView.swift */,
 				7A1405335E374BD427F4E27A /* StackContentView.swift */,
 				AA07191957734FF9739529C2 /* StackPinsView.swift */,
@@ -1250,6 +1253,7 @@
 				B1085432C9C88BCF48E14EF5 /* ItemEditorModel.swift in Sources */,
 				22649441D085A0140C9590DA /* CardFramePreference.swift in Sources */,
 				3821F552BA2BD65A9EF060D2 /* HorizontalScrollWheelBridge.swift in Sources */,
+				A7F4C2D19B8E4F60A1C3D5E9 /* StackScrollController.swift in Sources */,
 				A52ADD1EB47C85078D58A4BC /* StackCardView.swift in Sources */,
 				659DF38715AD6116E9726CF3 /* StackContentView.swift in Sources */,
 				4345EAB63E87F8ED1C7E7059 /* StackPinsView.swift in Sources */,
@@ -1968,7 +1972,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 68;
+				CURRENT_PROJECT_VERSION = 69;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -2003,7 +2007,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 68;
+				CURRENT_PROJECT_VERSION = 69;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
