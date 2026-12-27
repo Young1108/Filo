@@ -38,6 +38,7 @@ struct TrashView: View {
       Divider()
       if history.trashItems.isEmpty {
         ContentUnavailableView("trash_empty", systemImage: "trash")
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
       } else {
         List(history.trashItems) { item in
           HStack(spacing: 12) {
@@ -60,9 +61,11 @@ struct TrashView: View {
             Button("trash_restore") { history.restore(item) }
               .buttonStyle(.bordered)
           }.padding(.vertical, 6)
-        }.listStyle(.inset)
+        }
+        .listStyle(.inset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
-    .frame(minWidth: 400, minHeight: 260)
+    .frame(minWidth: 400, minHeight: 260, alignment: .top)
   }
 }
