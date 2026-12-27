@@ -4,6 +4,10 @@
 
 A lightweight native clipboard manager for macOS. Press **⇧⌘C** to pick a recent clip, type to search, or open a preview when you need more context.
 
+**[Download Filo 1.0.0 for Mac (DMG)](https://github.com/Young1108/Filo/releases/download/v1.0.0/Filo-1.0.0-arm64.dmg)** · [Release notes](https://github.com/Young1108/Filo/releases/tag/v1.0.0)
+
+Requires Apple silicon and macOS 26 or later. Open the DMG and drag Filo to Applications. The app is ad hoc signed and has no Apple notarization, so macOS may block first launch.
+
 [简体中文](README.md) · [Build and migration guide in Chinese](docs/build-and-deploy.md)
 
 ![Filo showing a text preview above the card strip with sample clips](docs/assets/stack.png)
@@ -31,7 +35,7 @@ Filo searches titles. Generated text titles use up to 1,000 characters. Vision r
 
 ## Install and build
 
-The local DMG targets Apple silicon and macOS 26 or later. Drag Filo to Applications. Local builds are ad hoc signed and have no Apple notarization. To import a compatible database, quit both apps and run the [migration steps](docs/build-and-deploy.md#迁移历史) before first launch.
+To import a compatible database, quit both apps and run the [migration steps](docs/build-and-deploy.md#迁移历史) before first launch.
 
 History stays in the app sandbox. The default limit is 200 unpinned entries. Exclude sensitive apps and content in Settings. Direct paste requires Accessibility permission. You can also copy with Return and paste manually in the destination app.
 

@@ -4,6 +4,10 @@
 
 一款**轻量、原生、支持智能检索的 macOS 剪贴板工具**。平时用快捷键呼出，快速复制粘贴，需要找历史资料时，再展开搜索和预览。
 
+**[下载 Filo 1.0.0 安装包（DMG）](https://github.com/Young1108/Filo/releases/download/v1.0.0/Filo-1.0.0-arm64.dmg)** · [版本说明](https://github.com/Young1108/Filo/releases/tag/v1.0.0)
+
+适用于 Apple 芯片 Mac，需 macOS 26 或更高版本。打开 DMG，将 Filo 拖入“应用程序”。安装包采用临时签名，未经 Apple 公证，系统可能阻止首次打开。
+
 [English](README.en.md) · [构建与迁移](docs/build-and-deploy.md) · [快捷键排查](docs/keyboard-shortcut-password-fields.md)
 
 ![Filo 的横向卡片和按需展开的文本预览，使用示例内容](docs/assets/stack.png)
@@ -47,7 +51,7 @@
 
 ## 安装与隐私
 
-本地安装包面向 Apple 芯片和 macOS 26 及以上版本。打开 DMG，把 Filo 拖入“应用程序”。本地构建采用临时签名，未经 Apple 公证。首次启动前如需导入旧记录，请先阅读[迁移说明](docs/build-and-deploy.md#迁移历史)。
+首次启动前如需导入旧记录，请先阅读[迁移说明](docs/build-and-deploy.md#迁移历史)。
 
 - 历史保存在本机沙盒中，默认保留 200 条未置顶记录。可按应用、数据类型或正则规则排除敏感内容。请主动排除密码管理器等敏感来源。
 - 自动粘贴需要辅助功能权限。只想复制时，可直接按 ↩，再回到目标应用用 ⌘V 粘贴。
