@@ -8,7 +8,7 @@
 
 按 <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> 呼出历史，直接打字就能搜索文本和截图里的文字。
 
-**[下载 Filo 1.3.0](https://github.com/Young1108/Filo/releases/download/v1.3.0/Filo-1.3.0-arm64.dmg)** · [Agent 安装](#让-agent-帮我安装) · [快捷演示](#搜索和快速粘贴) · [所有版本](https://github.com/Young1108/Filo/releases) · [English](README.en.md)
+**[下载 Filo 1.3.1](https://github.com/Young1108/Filo/releases/download/v1.3.1/Filo-1.3.1-arm64.dmg)** · [Agent 安装](#让-agent-帮我安装) · [快捷演示](#搜索和快速粘贴) · [所有版本](https://github.com/Young1108/Filo/releases) · [English](README.en.md)
 
 Apple 芯片 · macOS 26+ · MIT
 
@@ -24,7 +24,7 @@ Apple 芯片 · macOS 26+ · MIT
 
 ## 安装
 
-打开 DMG，将 Filo 拖入「应用程序」。安装包采用临时签名，尚未经过 Apple 公证，macOS 可能阻止首次启动。 [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.3.0/Filo-1.3.0-arm64.dmg.sha256)
+打开 DMG，将 Filo 拖入「应用程序」。安装包采用临时签名，尚未经过 Apple 公证，macOS 可能阻止首次启动。 [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.3.1/Filo-1.3.1-arm64.dmg.sha256)
 
 ## 让 Agent 帮我安装
 
@@ -127,7 +127,7 @@ Apple 芯片 · macOS 26+ · MIT
 
 ## 更新日志
 
-### 未发布（main）
+### v1.3.1 — 2026-12-28
 
 #### 修复
 
