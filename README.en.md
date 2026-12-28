@@ -8,7 +8,7 @@
 
 Press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>C</kbd> to open your history. Start typing to find text in clips and screenshots.
 
-**[Download Filo 1.3.0](https://github.com/Young1108/Filo/releases/download/v1.3.0/Filo-1.3.0-arm64.dmg)** · [Install with an agent](#ask-an-agent-to-install-filo) · [Quick demo](#search-and-quick-paste) · [Releases](https://github.com/Young1108/Filo/releases) · [简体中文](README.md)
+**[Download Filo 1.3.1](https://github.com/Young1108/Filo/releases/download/v1.3.1/Filo-1.3.1-arm64.dmg)** · [Install with an agent](#ask-an-agent-to-install-filo) · [Quick demo](#search-and-quick-paste) · [Releases](https://github.com/Young1108/Filo/releases) · [简体中文](README.md)
 
 Apple silicon · macOS 26+ · MIT
 
@@ -24,7 +24,7 @@ Apple silicon · macOS 26+ · MIT
 
 ## Installation
 
-Open the DMG and drag Filo to Applications. The app is ad hoc signed and has not been notarized by Apple. macOS may block first launch. [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.3.0/Filo-1.3.0-arm64.dmg.sha256)
+Open the DMG and drag Filo to Applications. The app is ad hoc signed and has not been notarized by Apple. macOS may block first launch. [SHA-256](https://github.com/Young1108/Filo/releases/download/v1.3.1/Filo-1.3.1-arm64.dmg.sha256)
 
 ## Ask an agent to install Filo
 
@@ -105,7 +105,7 @@ The 60-minute window survives quitting the app. Expired entries are removed on t
 
 ## Changelog
 
-### Unreleased (main)
+### v1.3.1 — 2026-12-28
 
 #### Fixed
 
