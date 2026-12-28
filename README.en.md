@@ -105,6 +105,12 @@ The 60-minute window survives quitting the app. Expired entries are removed on t
 
 ## Changelog
 
+### Unreleased (main)
+
+#### Fixed
+
+- Fixed files copied from Finder (such as Excel `.xlsx` files) being pasted as file-icon images when restored from Filo: `com.apple.icns` icon data is no longer persisted or written back to the pasteboard, `public.file-url` is written on the primary pasteboard items with resolved file paths, and previously stored file icon payloads are cleaned up on launch.
+
 ### v1.3.0 — 2026-12-28
 
 #### Added

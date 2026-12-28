@@ -305,6 +305,175 @@ extension SharedStateTests {
       #expect(Set(copied.contents.map(\.type)) == [stringType.rawValue])
     }
 
+    @Test("Does not store Finder file icon representations")
+    func doesNotStoreFileIconRepresentations() async throws {
+      let fileURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("filo-excel-\(UUID().uuidString).xlsx")
+      try Data("sheet".utf8).write(to: fileURL)
+      defer { try? FileManager.default.removeItem(at: fileURL) }
+      let icnsData = try loadSystemIconData()
+
+      let item = NSPasteboardItem()
+      item.setData(fileURL.dataRepresentation, forType: .fileURL)
+      item.setString(fileURL.lastPathComponent, forType: .string)
+      item.setData(icnsData, forType: .icns)
+      item.setData(icnsData, forType: .legacyICNS)
+
+      let copies = try await waitForCopies(after: {
+        pasteboard.clearContents()
+        pasteboard.writeObjects([item])
+      })
+      let copied = try #require(copies.first)
+      #expect(copies.count == 1)
+      #expect(Set(copied.contents.map(\.type)) == [fileURLType.rawValue, stringType.rawValue])
+      #expect(!copied.hasImageContent)
+    }
+
+    @Test("Resolves file reference URLs when capturing files")
+    func resolvesFileReferenceURLsOnCapture() async throws {
+      let fileURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("filo-ref-\(UUID().uuidString).xlsx")
+      try Data("sheet".utf8).write(to: fileURL)
+      defer { try? FileManager.default.removeItem(at: fileURL) }
+
+      let refURL = try fileReferenceURLData(for: fileURL)
+      let item = NSPasteboardItem()
+      item.setData(refURL, forType: .fileURL)
+      item.setString(fileURL.lastPathComponent, forType: .string)
+
+      let copies = try await waitForCopies(after: {
+        pasteboard.clearContents()
+        pasteboard.writeObjects([item])
+      })
+      let copied = try #require(copies.first)
+      let storedData = try #require(
+        copied.contents.first(where: { $0.type == fileURLType.rawValue })?.value
+      )
+      let storedURLString = try #require(String(data: storedData, encoding: .utf8))
+      #expect(!storedURLString.contains("/.file/id="))
+      #expect(copied.fileURLs.first?.lastPathComponent == fileURL.lastPathComponent)
+    }
+
+    @Test("Copies Excel file without synthesizing icon image and keeps file URL on first item")
+    func copyFileWithoutIconImageSynthesis() throws {
+      let fileURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("filo-copy-\(UUID().uuidString).xlsx")
+      try Data("sheet".utf8).write(to: fileURL)
+      defer { try? FileManager.default.removeItem(at: fileURL) }
+
+      let icnsData = try loadSystemIconData()
+      let item = HistoryItem()
+      Storage.shared.context.insert(item)
+      item.contents = [
+        HistoryItemContent(type: stringType.rawValue, value: Data(fileURL.lastPathComponent.utf8)),
+        HistoryItemContent(type: NSPasteboard.PasteboardType.icns.rawValue, value: icnsData),
+        HistoryItemContent(type: NSPasteboard.PasteboardType.legacyICNS.rawValue, value: icnsData),
+        HistoryItemContent(type: fileURLType.rawValue, value: try fileReferenceURLData(for: fileURL))
+      ]
+      item.application = "com.apple.finder"
+
+      clipboard.copy(item)
+
+      let pbItems = try #require(pasteboard.pasteboardItems)
+      #expect(pbItems.count == 1)
+      #expect(pbItems[0].types.first == .fileURL)
+      #expect(pasteboard.string(forType: .string) == fileURL.lastPathComponent)
+      #expect(pasteboard.string(forType: .fileURL)?.contains("/.file/id=") == false)
+      #expect(pasteboard.types?.contains(.icns) == false)
+      #expect(pasteboard.types?.contains(.tiff) == false)
+      #expect(pasteboard.data(forType: .tiff) == nil)
+      #expect(NSImage(pasteboard: pasteboard) == nil)
+
+      let pastedURLs = pasteboard.readObjects(
+        forClasses: [NSURL.self],
+        options: [.urlReadingFileURLsOnly: true]
+      ) as? [URL]
+      #expect(pastedURLs?.map(\.lastPathComponent) == [fileURL.lastPathComponent])
+    }
+
+    @Test("Copies multiple files without creating a leading non-file pasteboard item")
+    func copyMultipleFilesKeepsExactPasteboardItems() throws {
+      let firstURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("filo-multi-1-\(UUID().uuidString).xlsx")
+      let secondURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("filo-multi-2-\(UUID().uuidString).xlsx")
+      try Data("sheet1".utf8).write(to: firstURL)
+      try Data("sheet2".utf8).write(to: secondURL)
+      defer {
+        try? FileManager.default.removeItem(at: firstURL)
+        try? FileManager.default.removeItem(at: secondURL)
+      }
+      let icnsData = try loadSystemIconData()
+
+      let item = HistoryItem()
+      Storage.shared.context.insert(item)
+      item.contents = [
+        HistoryItemContent(type: stringType.rawValue, value: Data(firstURL.lastPathComponent.utf8)),
+        HistoryItemContent(type: NSPasteboard.PasteboardType.icns.rawValue, value: icnsData),
+        HistoryItemContent(type: fileURLType.rawValue, value: firstURL.dataRepresentation),
+        HistoryItemContent(type: fileURLType.rawValue, value: secondURL.dataRepresentation)
+      ]
+      item.application = "com.apple.finder"
+
+      clipboard.copy(item)
+
+      let pbItems = try #require(pasteboard.pasteboardItems)
+      #expect(pbItems.count == 2)
+      #expect(pbItems.allSatisfy { $0.types.contains(.fileURL) })
+      #expect(pasteboard.data(forType: .tiff) == nil)
+      #expect(NSImage(pasteboard: pasteboard) == nil)
+
+      let pastedURLs = pasteboard.readObjects(
+        forClasses: [NSURL.self],
+        options: [.urlReadingFileURLsOnly: true]
+      ) as? [URL]
+      #expect(
+        Set(pastedURLs?.map(\.lastPathComponent) ?? []) ==
+        Set([firstURL.lastPathComponent, secondURL.lastPathComponent])
+      )
+    }
+
+    @Test("Re-copying a file from Filo deduplicates cleanly without creating a duplicate entry")
+    func recopyingFileDeduplicatesCleanly() throws {
+      let history = History.shared
+      history.clearAll()
+      defer { history.clearAll() }
+
+      let fileURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("filo-dedup-\(UUID().uuidString).xlsx")
+      try Data("sheet".utf8).write(to: fileURL)
+      defer { try? FileManager.default.removeItem(at: fileURL) }
+
+      let item = HistoryItem()
+      Storage.shared.context.insert(item)
+      item.contents = [
+        HistoryItemContent(type: fileURLType.rawValue, value: fileURL.dataRepresentation),
+        HistoryItemContent(type: stringType.rawValue, value: Data(fileURL.lastPathComponent.utf8))
+      ]
+      item.application = "com.apple.finder"
+      item.title = item.generateTitle()
+      history.add(item)
+
+      clipboard.onNewCopy { history.add($0) }
+      clipboard.copy(item)
+      clipboard.checkForChangesInPasteboard()
+
+      #expect(history.items.count == 1)
+      #expect(history.items.first?.item.numberOfCopies == 2)
+      #expect(history.items.first?.item.fileURLs.first?.lastPathComponent == fileURL.lastPathComponent)
+    }
+
+    private func loadSystemIconData() throws -> Data {
+      let iconPath = "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns"
+      return try Data(contentsOf: URL(fileURLWithPath: iconPath))
+    }
+
+    private func fileReferenceURLData(for fileURL: URL) throws -> Data {
+      let cfRef = try #require(CFURLCreateFileReferenceURL(nil, fileURL as CFURL, nil)?.takeRetainedValue())
+      let refString = CFURLGetString(cfRef) as String
+      return try #require(refString.data(using: .utf8))
+    }
+
     private func waitForCopies(expectingCopy: Bool = true, after trigger: () -> Void) async throws -> [HistoryItem] {
       var copies: [HistoryItem] = []
       clipboard.onNewCopy { copies.append($0) }

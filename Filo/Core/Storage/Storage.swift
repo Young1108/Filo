@@ -66,6 +66,33 @@ class Storage {
     return unwanted.count
   }
 
+  func normalizeFileURLContents() throws -> Int {
+    let fileURLType = NSPasteboard.PasteboardType.fileURL.rawValue
+    let descriptor = FetchDescriptor<HistoryItemContent>(
+      predicate: #Predicate { $0.type == fileURLType }
+    )
+    let contents = try context.fetch(descriptor)
+    var count = 0
+
+    for content in contents {
+      guard let data = content.value else { continue }
+      let resolved = Clipboard.shared.resolvedFileURLData(data)
+      if resolved != data {
+        content.value = resolved
+        count += 1
+      }
+    }
+
+    guard count > 0 else {
+      return 0
+    }
+
+    context.processPendingChanges()
+    try context.save()
+
+    return count
+  }
+
   // Titles stored before the sanitization in `HistoryItem.generateTitle()` may
   // contain scalars that hang CoreText on macOS 26. Such an item makes Filo
   // spin at 100% CPU on every launch without ever drawing its window, so the

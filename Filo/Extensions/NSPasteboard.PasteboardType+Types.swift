@@ -30,6 +30,10 @@ nonisolated extension NSPasteboard.PasteboardType: Defaults.Serializable {
   static let safariWebArchve = NSPasteboard.PasteboardType(rawValue: "com.apple.webarchive")
   static let appleWebArchive = NSPasteboard.PasteboardType(rawValue: "Apple Web Archive pasteboard type")
 
+  // File icon representations (e.g. from Finder) that macOS synthesizes into TIFF images on paste.
+  static let icns = NSPasteboard.PasteboardType(rawValue: "com.apple.icns")
+  static let legacyICNS = NSPasteboard.PasteboardType(rawValue: "CorePasteboardFlavorType 0x69636E73")
+
   // Chromium (VSCode)
   static let customChromiumWebData = NSPasteboard.PasteboardType(rawValue: "org.chromium.web-custom-data")
   static let chromiumSourceUrl = NSPasteboard.PasteboardType(rawValue: "org.chromium.source-url")

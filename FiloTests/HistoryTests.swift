@@ -432,12 +432,54 @@ extension SharedStateTests {
         type: NSPasteboard.PasteboardType.safariWebArchve.rawValue,
         value: Data(repeating: 0x61, count: 1024)
       ))
+      live.item.contents.append(HistoryItemContent(
+        type: NSPasteboard.PasteboardType.icns.rawValue,
+        value: Data(repeating: 0x62, count: 1024)
+      ))
+      live.item.contents.append(HistoryItemContent(
+        type: NSPasteboard.PasteboardType.legacyICNS.rawValue,
+        value: Data(repeating: 0x63, count: 1024)
+      ))
       try Storage.shared.context.save()
 
-      #expect(try Storage.shared.removeUnpersistableContents() == 1)
+      #expect(try Storage.shared.removeUnpersistableContents() == 3)
       #expect(try Storage.shared.removeUnpersistableContents() == 0)
       #expect(live.item.contents.map(\.type) == [NSPasteboard.PasteboardType.string.rawValue])
       try assertStorageCounts(items: 1, contents: 1)
+    }
+
+    @Test("Normalizing stored file reference URLs")
+    func normalizingStoredFileReferenceURLs() throws {
+      let fileURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("filo-migrate-\(UUID().uuidString).xlsx")
+      try Data("sheet".utf8).write(to: fileURL)
+      defer { try? FileManager.default.removeItem(at: fileURL) }
+
+      let cfRef = try #require(CFURLCreateFileReferenceURL(nil, fileURL as CFURL, nil)?.takeRetainedValue())
+      let refData = try #require((CFURLGetString(cfRef) as String).data(using: .utf8))
+
+      let item = HistoryItem()
+      Storage.shared.context.insert(item)
+      item.contents = [
+        HistoryItemContent(type: NSPasteboard.PasteboardType.fileURL.rawValue, value: refData),
+        HistoryItemContent(
+          type: NSPasteboard.PasteboardType.string.rawValue,
+          value: Data(fileURL.lastPathComponent.utf8)
+        )
+      ]
+      item.title = item.generateTitle()
+      history.add(item)
+      try Storage.shared.context.save()
+
+      #expect(try Storage.shared.normalizeFileURLContents() == 1)
+      #expect(try Storage.shared.normalizeFileURLContents() == 0)
+
+      let storedData = try #require(
+        item.contents.first(where: { $0.type == NSPasteboard.PasteboardType.fileURL.rawValue })?.value
+      )
+      let storedString = try #require(String(data: storedData, encoding: .utf8))
+      #expect(!storedString.contains("/.file/id="))
+      #expect(item.fileURLs.first?.lastPathComponent == fileURL.lastPathComponent)
     }
 
     private func assertStorageCounts(

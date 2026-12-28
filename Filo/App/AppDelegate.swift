@@ -194,6 +194,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     ensureMigration(key: "2026-09-15-remove-unpersistable-contents") {
       _ = try? Storage.shared.removeUnpersistableContents()
     }
+
+    ensureMigration(key: "2026-12-28-remove-file-icon-contents") {
+      _ = try? Storage.shared.removeUnpersistableContents()
+      _ = try? Storage.shared.normalizeFileURLContents()
+    }
   }
 
   @objc

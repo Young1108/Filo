@@ -35,7 +35,9 @@ class Clipboard {
   ]
   private let unpersistableTypes: Set<NSPasteboard.PasteboardType> = [
     .appleWebArchive,
-    .safariWebArchve
+    .safariWebArchve,
+    .icns,
+    .legacyICNS
   ]
 
   private var enabledTypes: Set<NSPasteboard.PasteboardType> { Defaults[.enabledPasteboardTypes] }
@@ -85,33 +87,53 @@ class Clipboard {
     checkForChangesInPasteboard()
   }
 
+  func resolvedFileURLData(_ data: Data) -> Data {
+    let nsURL = NSURL(dataRepresentation: data, relativeTo: nil)
+    guard nsURL.isFileReferenceURL(), let filePathURL = nsURL.filePathURL else {
+      return data
+    }
+    return filePathURL.dataRepresentation
+  }
+
+  private func normalizedData(_ data: Data?, for type: NSPasteboard.PasteboardType) -> Data? {
+    guard type == .fileURL, let data else {
+      return data
+    }
+    return resolvedFileURLData(data)
+  }
+
   @MainActor
   func copy(_ item: HistoryItem?, removeFormatting: Bool = false) {
     guard let item else { return }
 
     pasteboard.clearContents()
-    var contents = item.contents
+    var contents = item.contents.filter {
+      isPersistable(NSPasteboard.PasteboardType($0.type))
+    }
 
     if removeFormatting {
       contents = clearFormatting(contents)
+    }
+
+    // Write file URLs first via writeObjects so single and multiple files stay on the
+    // file pasteboard items instead of creating a leading non-file item via setData.
+    // Only do this for file URLs because it causes an issue with some other data types
+    // (like formatted text) where the item is pasted more than once.
+    let fileURLItems: [NSPasteboardItem] = contents.compactMap { item in
+      guard item.type == NSPasteboard.PasteboardType.fileURL.rawValue else { return nil }
+      guard let value = item.value else { return nil }
+      let pasteItem = NSPasteboardItem()
+      pasteItem.setData(resolvedFileURLData(value), forType: .fileURL)
+      return pasteItem
+    }
+    if !fileURLItems.isEmpty {
+      pasteboard.writeObjects(fileURLItems)
     }
 
     for content in contents {
       guard content.type != NSPasteboard.PasteboardType.fileURL.rawValue else { continue }
       pasteboard.setData(content.value, forType: NSPasteboard.PasteboardType(content.type))
     }
-
-    // Use writeObjects for file URLs so that multiple files that are copied actually work.
-    // Only do this for file URLs because it causes an issue with some other data types (like formatted text)
-    // where the item is pasted more than once.
-    let fileURLItems: [NSPasteboardItem] = contents.compactMap { item in
-      guard item.type == NSPasteboard.PasteboardType.fileURL.rawValue else { return nil }
-      guard let value = item.value else { return nil }
-      let pasteItem = NSPasteboardItem()
-      pasteItem.setData(value, forType: NSPasteboard.PasteboardType(item.type))
-      return pasteItem
-    }
-    pasteboard.writeObjects(fileURLItems)
 
     pasteboard.setString("", forType: .fromFilo)
     pasteboard.setString(item.application ?? "", forType: .source)
@@ -222,7 +244,8 @@ class Clipboard {
       }
 
       types.forEach { type in
-        contents.append(HistoryItemContent(type: type.rawValue, value: item.data(forType: type)))
+        let data = normalizedData(item.data(forType: type), for: type)
+        contents.append(HistoryItemContent(type: type.rawValue, value: data))
       }
     })
 
